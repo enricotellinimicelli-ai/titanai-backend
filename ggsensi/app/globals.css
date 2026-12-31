@@ -15,7 +15,7 @@
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
   @keyframes pop { from { opacity: 0; transform: scale(0.85); } }
 }
-html { color-scheme: dark; background: var(--color-bg); scroll-padding-bottom: 7rem; }
+html { color-scheme: dark; background: var(--color-bg); scroll-padding-bottom: 10.5rem; }
 body { font-family: var(--font-sans); color: var(--color-ink); min-height: 100dvh; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.02em; }
 :focus-visible { outline: 2px solid var(--color-glow); outline-offset: 3px; }
@@ -53,6 +53,37 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 .drawer::backdrop { background: rgba(4, 3, 8, 0.72); }
 html:has(.drawer[open]) { overflow: hidden; }
 @keyframes slide-in { from { transform: translateX(-100%); } }
+
+/* Gegê, the mascot. Only transforms and opacity move, so he costs no layout or paint while idle. */
+.gege { overflow: visible; }
+.gege * { transform-box: view-box; transform-origin: 0 0; }
+.gege-all { transform-origin: 0 402px; animation: gege-breathe 2.6s ease-in-out infinite; }
+.gege-head { transform-origin: 0 150px; animation: gege-sway 5.2s ease-in-out infinite; }
+.gege-face { transform: translate(var(--look-x, 0), var(--look-y, 0)); transition: transform 0.18s ease-out; }
+.gege-eyes { transform-origin: 0 -48px; animation: gege-blink 4.3s infinite; }
+.gege-ear { transform-origin: -110px -215px; animation: gege-ear 6.1s infinite; }
+.gege-aura, .gege-aim, .gege-shades { opacity: 0; }
+.gege-shades { transform: translateY(-420px) rotate(24deg); transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.2s; }
+.gege[data-act="wave"] .gege-hand { animation: gege-wave 0.55s ease-in-out infinite alternate; }
+.gege[data-act="hop"] .gege-all { animation: gege-hop 0.75s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.gege[data-act="aura"] .gege-shades { opacity: 1; transform: none; }
+.gege[data-act="aura"] .gege-aura { animation: gege-aura 0.9s ease-in-out infinite alternate; }
+.gege[data-act="aura"] .gege-aura, .gege-aura { transform-origin: 0 20px; }
+.gege[data-act="think"] .gege-eyes { visibility: hidden; }
+.gege[data-act="think"] .gege-aim { opacity: 1; }
+.gege[data-act="think"] .gege-reticle { animation: spin 1.6s linear infinite; }
+@keyframes gege-breathe { 50% { transform: scale(1.02, 0.965); } }
+@keyframes gege-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3.5deg) translateY(-7px); } }
+@keyframes gege-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+@keyframes gege-ear { 0%, 90%, 100% { transform: rotate(0); } 93% { transform: rotate(-13deg); } 96% { transform: rotate(6deg); } }
+@keyframes gege-wave { from { transform: translate(22px, -265px) rotate(-16deg); } to { transform: translate(34px, -255px) rotate(24deg); } }
+@keyframes gege-hop { 0%, 100% { transform: scale(1.1, 0.84); } 30% { transform: translateY(-46px) scale(0.95, 1.07); } 55% { transform: translateY(-58px); } 85% { transform: scale(1.02, 0.97); } }
+@keyframes gege-aura { from { opacity: 0.28; transform: scale(0.9); } to { opacity: 0.6; transform: scale(1.06); } }
+.gege-panel { position: fixed; inset: auto 0 0 0; margin: 0 auto; width: 100%; max-width: 30rem; height: min(42rem, 86dvh); max-height: none; overflow: hidden; color: inherit; background: var(--color-bg2); border: 1px solid var(--color-line); border-radius: 22px 22px 0 0; }
+.gege-panel[open] { animation: rise 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.gege-panel::backdrop { background: rgba(4, 3, 8, 0.6); }
+html:has(.gege-panel[open]) { overflow: hidden; }
+@media (min-width: 1024px) { .gege-panel { inset: auto 1.5rem 1.5rem auto; margin: 0; border-radius: 22px; } }
 
 .backdrop { position: fixed; inset: 0; z-index: -1; background: radial-gradient(70rem 40rem at 85% -10%, rgba(124, 58, 237, 0.42), transparent 65%), radial-gradient(50rem 34rem at -10% 85%, rgba(168, 85, 247, 0.2), transparent 60%), var(--color-bg); }
 .backdrop::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(168, 85, 247, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(168, 85, 247, 0.05) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(circle at 60% 20%, #000, transparent 75%); }

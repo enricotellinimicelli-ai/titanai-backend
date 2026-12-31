@@ -6,6 +6,7 @@ import { Bot, ChartNoAxesColumn, CircleHelp, CircleUserRound, Crosshair, Gauge, 
 import { LOCALES, useT, type Key } from "@/lib/i18n";
 import { useCell, useOnline } from "@/lib/storage/local";
 import { patchSettings, settings } from "@/lib/storage/settings";
+import { GegeHelper } from "./assistant/GegeHelper";
 import { Logo } from "./Logo";
 import { cx } from "./ui";
 
@@ -108,7 +109,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </header>
         {!online && <p role="status" className="mx-4 mt-2 flex items-center gap-2 rounded-xl bg-warn/15 px-4 py-2.5 text-sm text-warn lg:mx-8"><WifiOff size={17} aria-hidden />{t("app.offline")}</p>}
-        <main id="main" className="mx-auto max-w-5xl px-4 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-5 lg:px-8 lg:pb-16">{children}</main>
+        <main id="main" className="mx-auto max-w-5xl px-4 pb-[calc(11.5rem+env(safe-area-inset-bottom))] pt-5 lg:px-8 lg:pb-36">{children}</main>
       </div>
       <nav aria-label={t("nav.main")} className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-end justify-between rounded-2xl border border-line bg-bg2 px-1.5 py-1.5 lg:hidden">
         {MAIN.map(([h, k, Icon]) => h === "/gerar" ? (
@@ -119,6 +120,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link key={h} href={h} prefetch={eager(h)} aria-current={active(h) ? "page" : undefined} className={cx("flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs", active(h) ? "font-semibold text-glow" : "text-mute")}><Icon size={21} aria-hidden />{t(k)}</Link>
         ))}
       </nav>
+      <GegeHelper />
     </>
   );
 }

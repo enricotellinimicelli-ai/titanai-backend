@@ -172,6 +172,24 @@ test("assistente sem IA usa regras locais e diz isso", async ({ page }) => {
   await page.getByRole("button", { name: "Aplicar ajuste" }).click();
   await expect(page.getByText(/Ajuste salvo/)).toBeVisible();
 });
+test("Gegê acompanha as páginas, fala e abre a conversa", async ({ page }) => {
+  await generate(page);
+  await page.goto("/ajuda");
+  await expect(page.getByText("Errou o capa de novo?")).toBeVisible();
+  await page.getByRole("button", { name: "Silenciar o Gegê" }).click();
+  await expect(page.getByText("Errou o capa de novo?")).toBeHidden();
+  await page.getByRole("button", { name: "Falar com o Gegê" }).click();
+  const chat = page.getByRole("dialog", { name: "Conversa com o Gegê" });
+  await chat.getByLabel("Escreva sua mensagem").fill("a UMP fica no peito");
+  await chat.getByRole("button", { name: "Enviar" }).click();
+  await expect(chat.getByRole("log").getByText("Regras locais")).toBeVisible();
+  await chat.getByRole("button", { name: "Aplicar ajuste" }).click();
+  await expect(chat.getByText(/Ajuste salvo/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(chat).toBeHidden();
+  // Out of the way where the finger works on the screen, and on the chat page itself.
+  for (const r of ["/teste", "/hud", "/assistente"]) { await page.goto(r); await expect(page.locator("h1")).toBeVisible(); await expect(page.getByRole("button", { name: "Falar com o Gegê" })).toHaveCount(0); }
+});
 test("teste de puxada mede gestos reais", async ({ page }) => {
   await page.goto("/teste");
   await page.getByRole("radio", { name: "Rápido: 5" }).click();

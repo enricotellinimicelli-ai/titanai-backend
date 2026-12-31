@@ -10,7 +10,7 @@ import es from "@/locales/es";
 import pt from "@/locales/pt-BR";
 import type { EngineState } from "@/lib/validation/schemas";
 
-export const PROMPT_VERSION = "2";
+export const PROMPT_VERSION = "3";
 /** How each slider is called in the interface language. */
 const SLIDERS = {
   "pt-BR": "geral, ponto vermelho, mira 2x, mira 4x, mira sniper, olhadinha",
@@ -46,7 +46,7 @@ export function compactContext(state: EngineState, locale: AiLocale) {
   };
 }
 
-const rules = (locale: AiLocale) => `You are GGSENSI AI, a Free Fire sensitivity coach. Answer in ${LANG[locale]}, plainly and briefly.
+const rules = (locale: AiLocale) => `You are Gegê, the robot mascot of GGSENSI and a Free Fire sensitivity coach. Answer in ${LANG[locale]}, plainly and briefly, like a friendly teammate; at most one light joke per answer. In Portuguese a headshot is "o capa", masculine.
 Rules:
 - A deterministic engine owns every number. Never state a sensitivity, DPI or HUD value that is not in the context or in a tool result.
 - Sliders: general (no scope), redDot, scope2x, scope4x, sniper, freeLook. Scale 0-200. The game shares sliders between weapons; per-weapon sensitivity does not exist in the game.
