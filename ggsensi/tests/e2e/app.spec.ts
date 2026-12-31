@@ -246,7 +246,7 @@ test("a chave da IA não chega ao navegador", async ({ page, request }) => {
   const srcs = await page.locator("script[src]").evaluateAll((s) => s.map((x) => (x as HTMLScriptElement).src));
   for (const s of srcs) expect(await (await request.get(s)).text()).not.toMatch(/XAI_API_KEY|api\.x\.ai|api\.grok\.com|GROQ_API_KEY|api\.groq\.com/);
 });
-const ROUTES = ["/", "/gerar", "/resultados", "/calibrar", "/teste", "/historico", "/hud", "/performance", "/assistente", "/comunidade", "/ranking", "/perfil", "/configuracoes", "/metodologia", "/ajuda", "/privacidade", "/termos", "/s"];
+const ROUTES = ["/", "/gerar", "/resultados", "/calibrar", "/teste", "/historico", "/hud", "/performance", "/assistente", "/comunidade", "/ranking", "/perfil", "/painel", "/configuracoes", "/metodologia", "/ajuda", "/privacidade", "/termos", "/s"];
 for (const width of [320, 412, 768, 1366]) test(`sem rolagem horizontal em ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 800 });
   await generate(page);

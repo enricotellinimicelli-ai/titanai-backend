@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Bot, ChartNoAxesColumn, CircleHelp, CircleUserRound, Crosshair, Gauge, History, House, LayoutDashboard, Menu, MoveUp, Settings2, Shield, Sigma, SlidersHorizontal, Users, WifiOff, X } from "lucide-react";
+import { cloudConfigured } from "@/lib/auth/config";
 import { LOCALES, useT, type Key } from "@/lib/i18n";
 import { useCell, useOnline } from "@/lib/storage/local";
 import { patchSettings, settings } from "@/lib/storage/settings";
@@ -88,6 +89,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const online = useOnline();
   const initial = [...useCell(settings).nick.trim()][0]?.toUpperCase();
   useEffect(() => { if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js"); }, []);
+  // Once a day per visitor is what gets counted; the server ignores the rest.
+  useEffect(() => { if (cloudConfigured) void fetch("/api/visit", { method: "POST" }).catch(() => undefined); }, []);
   const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h) || (h === "/gerar" && path === "/resultados"));
   return (
     <>

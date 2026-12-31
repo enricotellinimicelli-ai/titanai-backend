@@ -6,6 +6,7 @@ import { cloudConfigured, supabase } from "@/lib/auth/client";
 import { useUser } from "@/lib/auth/useUser";
 import { useT } from "@/lib/i18n";
 import { useConfigs } from "@/lib/storage/configs";
+import { useModerator } from "./community/Dashboard";
 import { uniqueSessions } from "./HistoryView";
 import { MORE } from "./Shell";
 import { Card, Notice, PageTitle, TextField } from "./ui";
@@ -37,6 +38,7 @@ function SignIn() {
     {note && <Notice tone={note.ok ? "ok" : "error"}>{note.text}</Notice>}<p className="text-sm text-mute">{t("prof.garena")}</p></div></Card>;
 }
 function Account({ id, email }: { id: string; email: string }) {
+  const moderator = useModerator(id);
   const { t, locale } = useT();
   const [nick, setNick] = useState(""), [links, setLinks] = useState<{ slug: string; created_at: string }[]>([]), [note, setNote] = useState<{ ok: boolean; text: string } | null>(null), [confirm, setConfirm] = useState(false);
   useEffect(() => {
@@ -46,6 +48,7 @@ function Account({ id, email }: { id: string; email: string }) {
   }, [id]);
   const tell = (error: unknown, ok: string) => setNote(error ? { ok: false, text: t("com.failed") } : { ok: true, text: ok });
   return <Card title={t("prof.account")}><div className="space-y-5"><p className="text-mute">{email}</p>
+    {moderator && <Link href="/painel" prefetch={false} className="btn w-full">{t("dash.open")}</Link>}
     <TextField label={t("prof.nick")} hint={t("prof.nick.hint")} value={nick} onChange={setNick} max={24} />
     <button type="button" className="btn btn-primary" disabled={nick.trim().length < 2} onClick={async () => tell((await supabase()!.from("profiles").upsert({ id, nickname: nick.trim() })).error, t("prof.saved"))}>{t("form.save")}</button>
     {links.length > 0 && <div><h3 className="mb-2 font-semibold">{t("prof.links")}</h3><ul className="divide-y divide-line">{links.map((l) => <li key={l.slug} className="flex items-center justify-between py-2"><Link className="underline underline-offset-4" href={`/s?c=${l.slug}`}>{new Date(l.created_at).toLocaleString(locale)}</Link><button type="button" className="btn" onClick={async () => { const { error } = await supabase()!.from("share_links").delete().eq("slug", l.slug); if (!error) setLinks(links.filter((x) => x.slug !== l.slug)); tell(error, t("prof.revoked")); }}>{t("prof.revoke")}</button></li>)}</ul></div>}

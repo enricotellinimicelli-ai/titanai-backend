@@ -2,7 +2,7 @@ import "server-only";
 import { adminClient } from "@/lib/auth/server";
 import { dayKey, monthKey } from "./day";
 
-export type QuotaKind = "ai" | "ai_ip" | "generation";
+export type QuotaKind = "ai" | "ai_ip" | "generation" | "visit";
 export interface UsageStore {
   durable: boolean;
   used(kind: QuotaKind, subject: string): Promise<number>;

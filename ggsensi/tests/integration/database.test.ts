@@ -14,11 +14,11 @@ const publish = (title: string, v = values) => `insert into public_configs (titl
 
 beforeAll(async () => {
   await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
-    create schema auth; create table auth.users (id uuid primary key);
+    create schema auth; create table auth.users (id uuid primary key, email text, created_at timestamptz default now(), last_sign_in_at timestamptz);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     grant usage on schema auth, public to anon, authenticated, service_role;
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;`);
-  for (const f of ["0001_init", "0002_moderation"]) await db.exec(readFileSync(`supabase/migrations/${f}.sql`, "utf8"));
+  for (const f of ["0001_init", "0002_moderation", "0003_dashboard"]) await db.exec(readFileSync(`supabase/migrations/${f}.sql`, "utf8"));
   await db.exec(`insert into auth.users values ('${A}'), ('${B}');`);
   await as("authenticated", A, `insert into profiles (id, nickname) values ('${A}', 'Ana')`);
   await as("authenticated", B, `insert into profiles (id, nickname) values ('${B}', 'Bia')`);
@@ -70,6 +70,19 @@ describe("row level security", () => {
     await as("authenticated", B, `select moderate('${post!.id}', 'approve')`);
     await report(users[5]!);
     expect(await hidden()).toBe(false);
+  });
+  it("the dashboard answers moderators only, with masked e-mails", async () => {
+    const sql = "select admin_overview() o";
+    await expect(as("authenticated", A, sql)).rejects.toThrow(/forbidden/);
+    await expect(as("anon", "", sql)).rejects.toThrow(/permission denied/);
+    await db.exec(`update auth.users set email = 'ana.silva@example.com', last_sign_in_at = now() where id = '${A}'; insert into moderators values ('${B}') on conflict do nothing;`);
+    const day = "((now() at time zone 'utc') - interval '3 hours')::date";
+    for (const s of ["g:1", "g:1", "g:2", `u:${A}`]) await as("service_role", "", `select take_quota(${day}, 'visit', '${s}', 1)`);
+    const [r] = await as<{ o: { accounts: number; days: object[]; people: object[] } }>("authenticated", B, sql);
+    expect(r!.o.days).toHaveLength(7);
+    expect(r!.o.days[0]).toMatchObject({ guests: 2, members: 1, generations: 0 });
+    expect(r!.o.people[0]).toMatchObject({ nickname: "Ana", email: "an***@example.com", posts: 5 });
+    expect(JSON.stringify(r!.o)).not.toContain("ana.silva");
   });
   it("counts quotas and spend, for the service role only", async () => {
     const take = "select take_quota('2026-01-01', 'ai', 'g:1', 2) n";
