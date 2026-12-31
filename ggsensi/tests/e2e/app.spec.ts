@@ -136,6 +136,21 @@ test("início não alarga a página em tela de 320 px", async ({ page }) => {
   await page.goto("/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+test("calibra direto, informando os seis valores, sem gastar geração", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Você possui 5 gerações disponíveis hoje.")).toBeVisible();
+  await page.getByRole("link", { name: "CALIBRAR SENSI ATUAL" }).click();
+  const start = page.getByRole("button", { name: "COMEÇAR A CALIBRAR" });
+  await expect(start).toBeDisabled();
+  for (const [name, v] of [["Geral", 170], ["Ponto vermelho", 160], ["Mira 2x", 150], ["Mira 4x", 140], ["Mira AWM", 90], ["Olhadinha", 100]] as const) await page.getByRole("spinbutton", { name }).fill(String(v));
+  await page.getByRole("button", { name: "UMP", exact: true }).click();
+  await start.click();
+  await expect(page.getByRole("button", { name: "Avaliar sessão" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: /Sem mira · 170/ })).toBeVisible();
+  await expect(page.getByRole("radio", { name: /AWM/ })).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByText("Você possui 5 gerações disponíveis hoje.")).toBeVisible();
+});
 test("menu lateral abre, navega e fecha com Esc", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Abrir menu" }).click();

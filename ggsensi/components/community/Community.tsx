@@ -9,6 +9,7 @@ import { useUser } from "@/lib/auth/useUser";
 import { useT } from "@/lib/i18n";
 import { draftCell } from "@/lib/storage/settings";
 import { COMPONENTS, OPTIONS, valuesSchema, weaponIdSchema, type SavedConfig } from "@/lib/validation/schemas";
+import { Moderation } from "./Moderation";
 import { useCurrentConfig } from "../results/Results";
 import { Card, Empty, Notice, PageTitle, TextField } from "../ui";
 
@@ -68,6 +69,7 @@ function Feed({ initial, publish, numbered }: { initial: (typeof SORTS)[number];
   return (
     <div className="space-y-6">
       {publish && (user ? <Publish onDone={reload} /> : user === null && <Notice>{t("com.login")} <Link href="/perfil" className="underline underline-offset-4">{t("prof.signIn")}</Link></Notice>)}
+      {publish && user && <Moderation onChange={reload} />}
       <details className="card"><summary className="min-h-8 cursor-pointer font-semibold">{t("com.filters")}</summary><div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
         {select("weapon", t("share.weapons"), WEAPONS.map((w) => [w.id, w.name]))}{select("drag", t("f.drag"), from("drag"))}{select("fingers", t("f.fingers"), ["2", "3", "4", "5", "6"].map((n) => [n, n]))}{select("mode", t("f.mode"), from("mode"))}{select("tier", t("f.preference"), TIERS.map((v) => [v, td(`opt.preference.${v}`)]))}
         <TextField label={t("f.deviceShort")} value={f.device} onChange={(device) => setF({ ...f, device })} max={40} /></div></details>

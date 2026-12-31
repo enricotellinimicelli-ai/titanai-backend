@@ -7,7 +7,7 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 
 export function PageTitle({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) {
   return (
-    <header className="mb-6 animate-rise">
+    <header className="mb-6">
       <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
       {sub && <p className="mt-2 max-w-[60ch] text-mute">{sub}</p>}
       {children}
@@ -87,13 +87,13 @@ export function NumberField({ label, value, onChange, min, max, unit, hint, deci
     </label>
   );
 }
-export function SliderField({ label, value, onChange, max = SCALE_MAX, min = 0 }: { label: string; value: number; onChange: (v: number) => void; max?: number; min?: number }) {
+export function SliderField({ label, value, onChange, max = SCALE_MAX, min = 0, empty }: { empty?: boolean; label: string; value: number; onChange: (v: number) => void; max?: number; min?: number }) {
   const set = (n: number) => { if (Number.isFinite(n)) onChange(Math.min(max, Math.max(min, Math.round(n)))); };
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
         <span className="font-medium">{label}</span>
-        <input type="number" inputMode="numeric" aria-label={label} min={min} max={max} value={value} onFocus={(e) => e.target.select()} onChange={(e) => set(e.target.valueAsNumber)} className="field num w-24! text-center font-bold" />
+        <input type="number" inputMode="numeric" aria-label={label} min={min} max={max} value={empty ? "" : value} placeholder="—" onFocus={(e) => e.target.select()} onChange={(e) => set(e.target.valueAsNumber)} className="field num w-24! text-center font-bold" />
       </div>
       <input type="range" aria-label={label} min={min} max={max} value={value} onChange={(e) => set(e.target.valueAsNumber)} style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties} />
     </div>

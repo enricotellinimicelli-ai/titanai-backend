@@ -64,6 +64,11 @@ export function getWeapon(id: string): Weapon {
 }
 export const CATEGORIES: WeaponCategory[] = ["smg", "shotgun", "rifle", "marksman", "pistol", "sniper"];
 
+/** The sniper slider belongs to sniper rifles, which in turn do not take the ordinary scopes. */
+export type ScopeChoice = Exclude<Component, "freeLook">;
+export const scopesFor = (id: string): ScopeChoice[] => (getWeapon(id).category === "sniper" ? ["general", "sniper"] : ["general", "redDot", "scope2x", "scope4x"]);
+export const fits = (id: string, c: Component | null): boolean => c !== null && (scopesFor(id) as Component[]).includes(c);
+
 /** Which sensitivity a category is mostly used with when the player has not said otherwise. */
 export const DEFAULT_COMPONENT: Record<WeaponCategory, Component> = {
   smg: "general", shotgun: "general", pistol: "general", rifle: "redDot", marksman: "scope4x", sniper: "sniper",

@@ -12,6 +12,8 @@ const PROVIDERS: Record<ProviderId, Provider> = {
 };
 const envOf = (p: ProviderId, name: string) => process.env[`${p.toUpperCase()}_${name}`]?.trim() || "";
 /** AI_PROVIDER decides when both keys are set; otherwise the provider that has a key is used. */
+/** Named in the privacy page: exactly who receives the data. */
+export const PROVIDER_COMPANY: Record<ProviderId, string> = { groq: "Groq", xai: "xAI (Grok)" };
 export function aiProvider(): ProviderId {
   const chosen = process.env.AI_PROVIDER?.trim().toLowerCase();
   if (chosen === "xai" || chosen === "groq") return chosen;

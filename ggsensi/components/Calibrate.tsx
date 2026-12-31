@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
-import { getWeapon } from "@/data/weapons";
+import { getWeapon, scopesFor } from "@/data/weapons";
 import { decide, type CalibrationDecision } from "@/lib/engine/calibrationEngine";
 import { propose } from "@/lib/engine/recommendationEngine";
 import { applyAdjustments, primaryComponent, setManual } from "@/lib/engine/sensitivityEngine";
@@ -11,7 +11,8 @@ import { useT } from "@/lib/i18n";
 import { saveVersion } from "@/lib/storage/configs";
 import { sessionSchema, type SavedConfig, type Session } from "@/lib/validation/schemas";
 import { FeedbackPanel } from "./results/FeedbackPanel";
-import { NoConfig, useCurrentConfig } from "./results/Results";
+import { QuickStart } from "./QuickStart";
+import { useCurrentConfig } from "./results/Results";
 import { ProposalView } from "./results/ProposalView";
 import { Card, Choice, Notice, PageTitle, cx } from "./ui";
 
@@ -20,8 +21,11 @@ const ZERO = { below: 0, head: 0, above: 0, lateral: 0, invalid: 0 };
 
 export function Calibrate() {
   const { t } = useT();
+  const router = useRouter();
   const { configs, config } = useCurrentConfig();
-  return <><PageTitle title={t("cal.title")} sub={t("cal.sub")} />{!configs ? <p role="status" className="text-mute">{t("app.loading")}</p> : config ? <Form key={config.id} config={config} /> : <NoConfig />}</>;
+  const [fresh, setFresh] = useState(false);
+  const ready = (c: SavedConfig) => { setFresh(false); router.replace(`/calibrar?id=${c.id}`); scrollTo({ top: 0 }); };
+  return <><PageTitle title={t("cal.title")} sub={t(config && !fresh ? "cal.sub" : "qs.sub")} />{!configs ? <p role="status" className="text-mute">{t("app.loading")}</p> : config && !fresh ? <><button type="button" className="btn mb-6 w-full sm:w-auto" onClick={() => setFresh(true)}>{t("qs.other")}</button><Form key={config.id} config={config} /></> : <><QuickStart onReady={ready} />{config && <button type="button" className="btn mt-3 w-full" onClick={() => setFresh(false)}>{t("form.cancel")}</button>}</>}</>;
 }
 function Form({ config }: { config: SavedConfig }) {
   const { t, td, msg } = useT();
@@ -57,7 +61,7 @@ function Form({ config }: { config: SavedConfig }) {
       <FeedbackPanel config={config} onApplied={(c) => router.push(`/resultados?id=${c.id}`)} />
       <h2 className="font-display text-xl font-semibold">{t("cal.count")}</h2>
       <Choice label={t("cal.weapon")} options={input.weapons.map((w) => w.id)} value={weapon} name={(w) => getWeapon(w).name} onChange={reset((w: string) => { setWeapon(w); setScope(null); })} />
-      <Choice label={t("cal.scope")} options={["general", "redDot", "scope2x", "scope4x", "sniper"] as const} value={component} name={(c) => `${td(c === "general" ? "wp.noScope" : `comp.${c}`)} · ${config.values[c]}`} onChange={reset(setScope)} />
+      <Choice label={t("cal.scope")} options={scopesFor(weapon)} value={component} name={(c) => `${td(c === "general" ? "wp.noScope" : `comp.${c}`)} · ${config.values[c]}`} onChange={reset(setScope)} />
       <Choice label={t("cal.distance")} options={["short", "mid", "long"] as const} value={distance} name={(v) => td(`opt.distance.${v}`)} onChange={reset(setDistance)} />
       <Choice label={t("cal.attempts")} hint={t("cal.how")} options={[10, 20, 30] as const} value={attempts} name={String} onChange={reset(setAttempts)} />
       <Card title={t("cal.results")}><ul className="divide-y divide-line">

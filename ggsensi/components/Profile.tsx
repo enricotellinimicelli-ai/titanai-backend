@@ -28,10 +28,10 @@ function SignIn() {
   const { t } = useT();
   const [email, setEmail] = useState(""), [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const redirectTo = () => `${location.origin}/auth/callback`;
-  return <Card title={t("prof.signIn")}><div className="space-y-4"><p className="text-mute">{t("prof.signIn.sub")}</p>
+  return <Card title={t("prof.signIn")}><div className="space-y-4"><p className="text-mute">{t(process.env.NEXT_PUBLIC_EMAIL_LOGIN === "1" ? "prof.signIn.sub" : "prof.signIn.google")}</p>
     <button type="button" className="btn w-full" onClick={() => void supabase()!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectTo() } }).then(({ error }) => { if (error) setNote({ ok: false, text: t("prof.loginFailed") }); })}>{t("prof.google")}</button>
-    <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); const { error } = await supabase()!.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } }); setNote(error ? { ok: false, text: t("prof.loginFailed") } : { ok: true, text: t("prof.sent") }); }}>
-      <label className="block space-y-1.5"><span className="font-medium">{t("prof.email")}</span><input type="email" required autoComplete="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} /></label><button className="btn btn-primary w-full">{t("prof.magic")}</button></form>
+    {process.env.NEXT_PUBLIC_EMAIL_LOGIN === "1" && <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); const { error } = await supabase()!.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } }); setNote(error ? { ok: false, text: t("prof.loginFailed") } : { ok: true, text: t("prof.sent") }); }}>
+      <label className="block space-y-1.5"><span className="font-medium">{t("prof.email")}</span><input type="email" required autoComplete="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} /></label><button className="btn btn-primary w-full">{t("prof.magic")}</button></form>}
     {note && <Notice tone={note.ok ? "ok" : "error"}>{note.text}</Notice>}<p className="text-sm text-mute">{t("prof.garena")}</p></div></Card>;
 }
 function Account({ id, email }: { id: string; email: string }) {

@@ -71,6 +71,7 @@ Toda saída passa por Zod. Números que não estão no contexto, no resultado do
 
 ## Limitações
 
+- A sensibilidade da mira AWM só vale para snipers, e snipers não usam ponto vermelho, 2x ou 4x. É suposição nossa. Um relato com mira incompatível não move nada.
 - A Garena não publica a fórmula da sensibilidade.
 - Pesos, passos e limites são escolhas de projeto sem validação experimental.
 - Erros também vêm de treino, rede, recuo e aparelho.

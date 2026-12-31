@@ -85,6 +85,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { t, locale } = useT();
   const path = usePathname();
   const online = useOnline();
+  const initial = [...useCell(settings).nick.trim()][0]?.toUpperCase();
   useEffect(() => { if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js"); }, []);
   const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h) || (h === "/gerar" && path === "/resultados"));
   return (
@@ -102,8 +103,8 @@ export function Shell({ children }: { children: ReactNode }) {
             <select aria-label={t("set.language")} value={locale} onChange={(e) => patchSettings({ locale: e.target.value as typeof locale })} className="min-h-11 rounded-xl bg-transparent px-2 text-sm font-semibold text-lav [&>option]:bg-bg2">
               {LOCALES.map((l) => <option key={l} value={l}>{l.slice(0, 2).toUpperCase()}</option>)}
             </select>
-            <Link href="/configuracoes" aria-label={t("nav.settings")} className="hidden size-11 sm:grid place-items-center rounded-xl text-lav hover:bg-card"><Settings2 size={21} /></Link>
-            <Link href="/perfil" prefetch={false} aria-label={t("nav.profile")} className="grid size-11 max-[379px]:hidden place-items-center rounded-xl text-lav hover:bg-card"><CircleUserRound size={22} /></Link>
+            <Link href="/configuracoes" aria-label={t("nav.settings")} className="hidden size-11 place-items-center rounded-xl text-lav hover:bg-card min-[372px]:grid"><Settings2 size={21} /></Link>
+            <Link href="/perfil" prefetch={false} aria-label={t("nav.profile")} className="grid size-11 place-items-center rounded-xl text-lav hover:bg-card">{initial ? <span className="grid size-8 place-items-center rounded-full bg-linear-to-br from-deep to-electric text-sm font-bold text-white">{initial}</span> : <CircleUserRound size={23} />}</Link>
           </div>
         </header>
         {!online && <p role="status" className="mx-4 mt-2 flex items-center gap-2 rounded-xl bg-warn/15 px-4 py-2.5 text-sm text-warn lg:mx-8"><WifiOff size={17} aria-hidden />{t("app.offline")}</p>}
@@ -112,7 +113,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <nav aria-label={t("nav.main")} className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-end justify-between rounded-2xl border border-line bg-bg2 px-1.5 py-1.5 lg:hidden">
         {MAIN.map(([h, k, Icon]) => h === "/gerar" ? (
           <Link key={h} href={h} prefetch={eager(h)} aria-current={active(h) ? "page" : undefined} className="flex flex-1 flex-col items-center gap-1 pb-1 text-xs font-semibold text-white">
-            <span className="-mt-7 grid size-14 place-items-center rounded-2xl bg-linear-to-br from-deep to-electric shadow-[0_6px_24px_rgba(168,85,247,.5)]"><Icon size={27} aria-hidden /></span>{t(k)}
+            <span className="-mt-8 grid size-16 place-items-center rounded-2xl border border-white/20 bg-linear-to-br from-[#5b21b6] via-deep to-glow shadow-[0_8px_30px_rgba(168,85,247,.65)] ring-4 ring-bg2"><Icon size={27} aria-hidden /></span>{t(k)}
           </Link>
         ) : (
           <Link key={h} href={h} prefetch={eager(h)} aria-current={active(h) ? "page" : undefined} className={cx("flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs", active(h) ? "font-semibold text-glow" : "text-mute")}><Icon size={21} aria-hidden />{t(k)}</Link>

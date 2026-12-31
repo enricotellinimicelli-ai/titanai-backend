@@ -1,4 +1,4 @@
-import { WEAPONS } from "@/data/weapons";
+import { WEAPONS, fits } from "@/data/weapons";
 import type { Adjustment, Component, EngineState, Issue, Problem } from "@/lib/validation/schemas";
 import { hasPerformanceProblem, isOscillating, pastDeltas } from "./calibrationEngine";
 import { primaryComponent, type Message } from "./sensitivityEngine";
@@ -107,7 +107,10 @@ export function planFeedback(state: EngineState, issues: Issue[]): FeedbackPlan 
     if (issue.weapon && !choice) { notice("weaponNotSelected", { weapon: name }); continue; }
     const step = STEP[issue.problem];
     if (step === undefined) { notice(`need.${issue.problem}`); continue; }
-    let component = issue.component ?? (choice ? primaryComponent(choice) : null);
+    let component = issue.component;
+    // A scope the weapon cannot use means the report was misread or mistyped: ask, move nothing.
+    if (choice && component && component !== "freeLook" && !fits(choice.id, component)) { notice("scopeMismatch", { weapon: name }); continue; }
+    component ??= choice ? primaryComponent(choice) : null;
     if (!component) {
       if (issue.problem === "good") continue;
       const all = new Set(state.input.weapons.map(primaryComponent));

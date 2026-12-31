@@ -63,7 +63,7 @@ export function Generator() {
       // Each phase is real work; the frame in between only lets the browser paint progress.
       const at = async (i: number) => { setPhase(i); await frame(); };
       await at(0); const input = inputSchema.parse(parsed.data);
-      await at(1); const approved = (configs ?? []).find((c) => c.state.validated)?.values ?? null;
+      await at(1); const approved = (configs ?? []).find((c) => c.state.validated && c.state.input.platform === input.platform)?.values ?? null;
       await at(2); input.weapons.forEach((w) => getWeapon(w.id));
       await at(3); const state = createState(input, approved);
       await at(4); const result = compute(state);
@@ -97,6 +97,7 @@ export function Generator() {
           </div>
           <span className="num text-sm text-mute">{step + 1}/{STEPS.length}</span>
         </div>
+        {quota && step < 6 && <p className="mt-3 text-sm text-mute">{t("quota.left", { n: quota.remaining })}</p>}
       </PageTitle>
 
       <div key={key} className="animate-rise space-y-6">
@@ -115,7 +116,7 @@ export function Generator() {
             <div className="grid gap-2 sm:grid-cols-2">
               {found.map((d) => <button key={d.brand + d.model} type="button" className="chip text-left" aria-pressed={device.brand === d.brand && device.model === d.model}
                 onClick={() => setDevice({ brand: d.brand, model: d.model, screenInches: d.spec?.screenInches ?? null, resolution: d.spec?.resolution ?? "", refreshHz: d.spec?.refreshHz ?? null })}>
-                <b>{d.brand}</b> {d.model}{d.spec && <span className="block text-sm text-mute">{d.spec.screenInches}″ · {d.spec.resolution} · {d.spec.refreshHz} Hz</span>}</button>)}
+                <b>{d.brand}</b> {d.model}{d.spec && <span className="block text-sm text-mute">{[`${d.spec.screenInches}″`, d.spec.resolution, d.spec.refreshHz && `${d.spec.refreshHz} Hz`].filter(Boolean).join(" · ")}</span>}</button>)}
             </div>
             {!found.length && <p className="text-mute">{t("gen.noDevice")}</p>}
             <Card title={t("gen.manualDevice")}><div className="grid gap-4 sm:grid-cols-2">

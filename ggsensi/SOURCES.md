@@ -35,6 +35,8 @@ Verificado em chamada real: `api.grok.com` e `api.x.ai` respondem em `/v1/respon
 | Memória informada pelo navegador é arredondada e tem limites | https://developer.mozilla.org/docs/Web/API/Navigator/deviceMemory (via busca) |
 | Tamanho em pontos e polegadas dos iPhones | https://useyourloaf.com/blog/iphone-17-screen-sizes/ (terceiro, via busca) |
 
+| Polegadas de 29 modelos além do Moto G55 | Link de cada um em `data/devices/index.ts`; lidas em trechos de busca, sem abrir as páginas |
+
 A lista do Google não traz polegadas. Sem ficha conferida, o jogador mede a tela com um cartão (85,60 × 53,98 mm, ISO/IEC 7810).
 
 **Garena** (https://ff.garena.com/en/weapons/)
@@ -66,6 +68,6 @@ Sensibilidade atual, resultados das sessões, relatos e dados do aparelho.
 
 ## Pendências de pesquisa
 
-- Escala 0–200, nomes das miras e opções de precisão em fonte oficial da Garena.
+- Escala 0–200 (o dono do projeto confirmou no jogo em 31/12/2026; falta fonte da Garena), nomes das miras e opções de precisão em fonte oficial da Garena.
 - PARAFAL e o tipo de disparo das armas que a Garena não descreve.
 - Fichas dos demais aparelhos. Os modelos sem ficha aparecem só pelo nome.

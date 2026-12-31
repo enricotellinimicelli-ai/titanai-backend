@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { adviseDpi, matchSensitivity } from "@/lib/engine/dpiAdvisor";
-import { applyAdjustments, compute, createState, normalizedWeights, setManual } from "@/lib/engine/sensitivityEngine";
+import { applyAdjustments, compute, createState, normalizedWeights, primaryComponent, relevance, setManual } from "@/lib/engine/sensitivityEngine";
 import { decide, sessionStats } from "@/lib/engine/calibrationEngine";
 import { grounding, wilson } from "@/lib/engine/confidenceEstimator";
 import { parseFeedback } from "@/lib/engine/feedbackAnalyzer";
@@ -192,5 +192,21 @@ describe("dpi and drag", () => {
     const swipe = (dx: number) => measureDrag([{ x: 0.5, y: 0.8, t: 0 }, { x: 0.5, y: 0.5, t: 50 }, { x: 0.5 + dx, y: 0.3, t: 100 }], { x: 0.5, y: 0.3 })!;
     expect(summarizeDrags([swipe(0), swipe(0), swipe(0), swipe(0.4)])).toMatchObject({ consistent: true, lateral: null, vertical: null });
     expect(measureDrag([{ x: 0, y: 0, t: 0 }], { x: 0, y: 0 })).toBeNull();
+  });
+});
+
+describe("scope compatibility", () => {
+  const input = (weapons: object[], priority: string) => ({ platform: "android", weapons, priority, current: { general: 175, redDot: 168, scope2x: 156, scope4x: 140, sniper: 90, freeLook: 100 } }) as SensiDraft;
+  it("a UMP report about the AWM scope asks instead of moving the sniper slider", () => {
+    const s = createState(input([{ id: "ump" }, { id: "awm" }], "ump"));
+    const p = proposeFromIssues(s, [{ weapon: "ump", component: "sniper", problem: "undershoot" }]);
+    expect(p.changes).toEqual([]);
+    expect(p.notices.map((n) => n.key)).toContain("plan.scopeMismatch");
+    expect(proposeFromIssues(s, [{ weapon: "awm", component: "sniper", problem: "undershoot" }]).changes.map((c) => c.component)).toEqual(["sniper"]);
+  });
+  it("ignores an impossible scope saved by an older version", () => {
+    const s = createState(input([{ id: "ump", scope: "sniper" }], "ump"));
+    expect(primaryComponent(s.input.weapons[0]!)).toBe("general");
+    expect(relevance(s.input.weapons[0]!, "sniper")).toBe(0);
   });
 });

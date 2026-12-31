@@ -12,6 +12,9 @@ describe("device detection", () => {
   it("uses checked specs only for the exact model", () => {
     expect(matchDevice("Motorola", "moto g55 5G").spec?.screenInches).toBe(6.49);
     expect(matchDevice("Redmi", "Redmi Note 13 Pro 5G")).toMatchObject({ brand: "Redmi", model: "Note 13 Pro 5G" });
+    expect(matchDevice("Samsung", "Galaxy A35 5G").spec?.screenInches).toBe(6.6);
+    expect(matchDevice("Realme", "realme C51").spec?.screenInches).toBe(6.74);
+    expect(matchDevice("Redmi", "Redmi Note 13 5G").spec).toBeUndefined();
     expect(matchDevice("Motorola", "moto g56 5G").spec).toBeUndefined();
   });
   it("reads the model from full user agents and ignores the frozen one", () => {

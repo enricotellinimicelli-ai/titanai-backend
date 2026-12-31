@@ -1,4 +1,4 @@
-import { DEFAULT_COMPONENT, RELEVANCE, getWeapon } from "@/data/weapons";
+import { DEFAULT_COMPONENT, RELEVANCE, fits, getWeapon } from "@/data/weapons";
 import {
   COMPONENTS, SCALE_MAX, SCALE_MIN, inputSchema,
   type Adjustment, type BaseSource, type Component, type EngineState, type SensiDraft, type SensiInput, type Values, type WeaponChoice,
@@ -32,16 +32,17 @@ export const CONFLICT_SPREAD = 4;
 /** Component the player really uses with a weapon: their choice, else a built-in scope, else the category default. */
 export function primaryComponent(w: WeaponChoice): Component {
   const info = getWeapon(w.id);
-  return w.scope ?? info.builtIn ?? DEFAULT_COMPONENT[info.category];
+  // Older saved configurations may pair a weapon with a scope it cannot use.
+  return (fits(w.id, w.scope) ? w.scope : null) ?? info.builtIn ?? DEFAULT_COMPONENT[info.category];
 }
 
 /** 0..1. The chosen scope counts fully; other sliders of that weapon count half. */
 export function relevance(w: WeaponChoice, c: Component): number {
   const { category, builtIn } = getWeapon(w.id);
-  const base = RELEVANCE[category][c];
-  if (w.scope === null && builtIn) return c === builtIn ? 1 : c === "general" ? base : 0;
-  if (w.scope === null) return base;
-  return c === w.scope ? 1 : base / 2;
+  const base = RELEVANCE[category][c], scope = fits(w.id, w.scope) ? w.scope : null;
+  if (scope === null && builtIn) return c === builtIn ? 1 : c === "general" ? base : 0;
+  if (scope === null) return base;
+  return c === scope ? 1 : base / 2;
 }
 
 /** Priorities as shares that always add up to 1. */

@@ -49,10 +49,13 @@ Sugestão de custo-benefício: `grok-4.20-0309-non-reasoning` (US$ 1,25 de entra
 
 ## Supabase (login, comunidade e limites duráveis)
 
-1. Crie um projeto e execute `supabase/migrations/0001_init.sql` no SQL Editor.
+1. Crie um projeto e execute `supabase/migrations/0001_init.sql` e depois `0002_moderation.sql` no SQL Editor.
 2. Preencha `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` (secreta).
 3. Em Authentication → URL Configuration, adicione `https://SEU-DOMINIO/auth/callback`.
 4. Google: crie um cliente OAuth no Google Cloud com o redirecionamento mostrado pelo Supabase e cole ID e segredo em Authentication → Providers.
+
+5. O login mostra só o Google. O link por e-mail exige um servidor SMTP próprio no Supabase; depois de configurá-lo, defina `NEXT_PUBLIC_EMAIL_LOGIN=1`.
+6. Para moderar, entre no site uma vez e rode no SQL Editor: `insert into public.moderators (id) select id from auth.users where email = 'SEU-EMAIL';`. A fila aparece em Comunidade.
 
 ## Vercel
 

@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { Copy, Download, Link2, Share2 } from "lucide-react";
-import { supabase } from "@/lib/auth/client";
+import { cloudConfigured, supabase } from "@/lib/auth/client";
 import { useUser } from "@/lib/auth/useUser";
 import { useT } from "@/lib/i18n";
 import { encodeShare, shareText, toShare } from "@/lib/sharing/share";
@@ -44,6 +45,7 @@ export function ShareBar({ config }: { config: SavedConfig }) {
         {user && <button type="button" className="btn" onClick={() => void revocable()}><Link2 size={18} aria-hidden />{t("share.revocable")}</button>}
       </div>
       <p className="text-sm text-mute">{t("share.privacy")}</p>
+      {cloudConfigured && user === null && <p className="text-sm text-mute">{t("share.needLogin")} <Link href="/perfil" className="text-lav underline underline-offset-4">{t("prof.signIn")}</Link></p>}
       {note && <Notice tone="ok">{note}</Notice>}
     </div></Card>
   );

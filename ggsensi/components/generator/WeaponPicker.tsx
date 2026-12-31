@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Search, Star, Target, X } from "lucide-react";
-import { CATEGORIES, WEAPONS, getWeapon, type WeaponCategory } from "@/data/weapons";
+import { CATEGORIES, WEAPONS, getWeapon, scopesFor, type WeaponCategory } from "@/data/weapons";
 import { useT } from "@/lib/i18n";
 import { useCell } from "@/lib/storage/local";
 import { favoriteWeapons, recentWeapons } from "@/lib/storage/settings";
@@ -11,7 +11,6 @@ import { WeaponArt } from "@/components/art";
 import { Card, Choice, Notice, cx } from "@/components/ui";
 
 type Filter = "featured" | "favorites" | "recent" | "all" | WeaponCategory;
-const SCOPES = ["general", "redDot", "scope2x", "scope4x", "sniper"] as const;
 const MAX = 5;
 
 export function WeaponPicker({ weapons, priority, mode, onChange, onMode }: { weapons: WeaponChoice[]; priority: string | null; mode: "individual" | "combined"; onChange: (w: WeaponChoice[], priority: string | null) => void; onMode: (m: "individual" | "combined") => void }) {
@@ -51,7 +50,7 @@ export function WeaponPicker({ weapons, priority, mode, onChange, onMode }: { we
           {weapons.map((w) => { const info = getWeapon(w.id), main = priority === w.id; return (
             <li key={w.id} className="grid gap-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-[9rem_1fr_1fr_auto] sm:items-end">
               <b className="font-display text-lg">{info.name}</b>
-              <label className="text-sm"><span className="text-mute">{t("wp.scope")}</span><select className="field mt-1" value={primaryComponent(w)} onChange={(e) => patch(w.id, { scope: e.target.value as WeaponChoice["scope"] })}>{SCOPES.map((s) => <option key={s} value={s}>{td(s === "general" ? "wp.noScope" : `comp.${s}`)}</option>)}</select></label>
+              <label className="text-sm"><span className="text-mute">{t("wp.scope")}</span><select className="field mt-1" value={primaryComponent(w)} onChange={(e) => patch(w.id, { scope: e.target.value as WeaponChoice["scope"] })}>{scopesFor(w.id).map((s) => <option key={s} value={s}>{td(s === "general" ? "wp.noScope" : `comp.${s}`)}</option>)}</select></label>
               <label className="text-sm"><span className="text-mute">{t("wp.importance")}</span><select className="field mt-1" value={w.importance} onChange={(e) => patch(w.id, { importance: Number(e.target.value) })}>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{td(`wp.imp.${n}`)}</option>)}</select></label>
               <button type="button" className="chip flex items-center justify-center gap-2" aria-pressed={main} onClick={() => onChange(weapons, w.id)}><Target size={17} aria-hidden />{t("wp.priority")}</button>
             </li>); })}

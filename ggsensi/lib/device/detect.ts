@@ -1,4 +1,4 @@
-import { DEVICES, type Device } from "@/data/devices";
+import { DEVICES, specOf, type Device } from "@/data/devices";
 
 /** What a web page can really learn about the phone. null = the browser does not tell. */
 export interface Detected {
@@ -43,7 +43,7 @@ function measureHz(): Promise<number | null> {
 export function matchDevice(brand: string, name: string): Device {
   const model = name.toLowerCase().startsWith(`${brand.toLowerCase()} `) ? name.slice(brand.length + 1) : name;
   const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
-  return DEVICES.find((d) => same(d.brand, brand) && same(d.model, model)) ?? { brand, model };
+  return DEVICES.find((d) => same(d.brand, brand) && same(d.model, model)) ?? { brand, model, spec: specOf(brand, model) };
 }
 /** Older browsers and in-app browsers still carry the model; "K" is the frozen placeholder. */
 export function modelFromUa(ua: string): string | null {
@@ -84,7 +84,7 @@ export async function detectDevice(): Promise<Detected | null> {
   const version = hints?.platformVersion?.split(".")[0] || (code && !hints ? /Android (\d+)/.exec(ua)?.[1] : null);
   return {
     ...base, brand: device?.brand || null, model: device?.model ?? null, ramGb: nav.deviceMemory && nav.deviceMemory >= 1 ? nav.deviceMemory : null,
-    screenInches: device?.spec?.screenInches ?? null, resolution: device?.spec?.resolution ?? base.resolution,
-    refreshHz: device?.spec?.refreshHz ?? measured, hzMeasured: !device?.spec, system: version ? `Android ${version}` : null,
+    screenInches: device?.spec?.screenInches ?? null, resolution: device?.spec?.resolution || base.resolution,
+    refreshHz: device?.spec?.refreshHz ?? measured, hzMeasured: !device?.spec?.refreshHz, system: version ? `Android ${version}` : null,
   };
 }

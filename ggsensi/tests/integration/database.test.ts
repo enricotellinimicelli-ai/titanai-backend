@@ -18,7 +18,7 @@ beforeAll(async () => {
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     grant usage on schema auth, public to anon, authenticated, service_role;
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;`);
-  await db.exec(readFileSync("supabase/migrations/0001_init.sql", "utf8"));
+  for (const f of ["0001_init", "0002_moderation"]) await db.exec(readFileSync(`supabase/migrations/${f}.sql`, "utf8"));
   await db.exec(`insert into auth.users values ('${A}'), ('${B}');`);
   await as("authenticated", A, `insert into profiles (id, nickname) values ('${A}', 'Ana')`);
   await as("authenticated", B, `insert into profiles (id, nickname) values ('${B}', 'Bia')`);
@@ -52,6 +52,24 @@ describe("row level security", () => {
   it("limits publications per day", async () => {
     for (let i = 0; i < 4; i++) await as("authenticated", A, publish(`Outra ${i}`));
     await expect(as("authenticated", A, publish("Demais"))).rejects.toThrow(/rate_limit/);
+  });
+  it("only moderators review; an approved post survives new reports", async () => {
+    const { rows: [post] } = await db.query<{ id: string }>("select id from public_configs limit 1");
+    const users = Array.from({ length: 6 }, (_, i) => `00000000-0000-0000-0000-0000000001${i}0`);
+    await db.exec(`insert into auth.users values ${users.map((u) => `('${u}')`).join(",")};`);
+    const report = (u: string) => as("authenticated", u, `insert into reports (config, reason) values ('${post!.id}', 'spam')`);
+    const hidden = async () => (await db.query<{ hidden: boolean }>(`select hidden from public_configs where id = '${post!.id}'`)).rows[0]!.hidden;
+    for (const u of users.slice(0, 5)) await report(u);
+    expect(await hidden()).toBe(true);
+    for (const sql of ["select * from moderation_queue()", `select moderate('${post!.id}', 'approve')`]) { await expect(as("authenticated", B, sql)).rejects.toThrow(/forbidden/); await expect(as("anon", "", sql)).rejects.toThrow(/permission denied/); }
+    await expect(as("authenticated", B, `insert into moderators values ('${B}')`)).rejects.toThrow(/permission denied/);
+    await expect(as("authenticated", B, `insert into public_configs (title, weapons, drag, fingers, mode, tier, "values", reviewed) values ('Truque', '{ump}', 'short', 2, 'cs', 'high', '${values}', true)`)).rejects.toThrow(/row-level security/);
+    await db.exec(`insert into moderators values ('${B}')`);
+    const [q] = await as<{ total: number; reports: object }>("authenticated", B, "select * from moderation_queue()");
+    expect(q).toMatchObject({ total: 5, reports: { spam: 5 } });
+    await as("authenticated", B, `select moderate('${post!.id}', 'approve')`);
+    await report(users[5]!);
+    expect(await hidden()).toBe(false);
   });
   it("counts quotas and spend, for the service role only", async () => {
     const take = "select take_quota('2026-01-01', 'ai', 'g:1', 2) n";
