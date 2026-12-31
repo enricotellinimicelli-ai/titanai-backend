@@ -72,8 +72,8 @@ describe("weapon weighting", () => {
     expect(r.perWeapon.find((p) => p.weapon === "m1014")!.values.general).toBe(171);
   });
   it("manual edits reset only that slider", () => {
-    const s = applyAdjustments(createState(g55), [{ weapon: "ump", component: "general", delta: 4, origin: "feedback" }, { weapon: "xm8", component: "redDot", delta: -4, origin: "feedback" }]);
-    expect(compute(setManual(s, "general", 150)).values).toMatchObject({ general: 150, redDot: 164 });
+    const s = applyAdjustments(createState(g55), [{ weapon: "ump", component: "general", delta: 4, origin: "feedback" }, { weapon: "xm8", component: "scope2x", delta: -4, origin: "feedback" }]);
+    expect(compute(setManual(s, "general", 150)).values).toMatchObject({ general: 150, scope2x: 152 });
   });
 });
 
@@ -100,7 +100,7 @@ describe("feedback", () => {
   });
   it("fixes UMP and XM8 on different sliders and leaves the rest alone", () => {
     const p = proposeFromIssues(createState(g55), parseFeedback("UMP no peito, XM8 passando da cabeça"));
-    expect(p.after).toEqual({ ...current, general: 179, redDot: 164 });
+    expect(p.after).toEqual({ ...current, general: 179, scope2x: 152 });
   });
   it("a weapon that is good holds back a shared slider", () => {
     const p = proposeFromIssues(createState(g55), parseFeedback("UMP no peito, M1014 está boa"));

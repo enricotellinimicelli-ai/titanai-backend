@@ -13,15 +13,22 @@ export interface GrokConfig {
   dailyLimit: number; budgetUsd: number; price: { input: number; output: number }; effort: string | null;
 }
 /**
- * USD per million tokens, read from docs.x.ai via web search on 2026-12-31 (SOURCES.md).
+ * USD per million tokens for prompts under 200k, from docs.grok.com/developers/models on 2026-12-31.
  * Unlisted models use FALLBACK_PRICE, deliberately high so the budget errs on stopping early.
  */
 export const PRICES: Record<string, { input: number; output: number }> = {
   "grok-4.7": { input: 2, output: 6 },
+  "grok-4.6": { input: 2, output: 6 },
+  "grok-4.5": { input: 2, output: 6 },
   "grok-4.3": { input: 1.25, output: 2.5 },
   "grok-4.20-0309-non-reasoning": { input: 1.25, output: 2.5 },
   "grok-4.20-0309-reasoning": { input: 1.25, output: 2.5 },
 };
+/** max_output_tokens does not cap reasoning tokens, so reasoning models reserve a margin. */
+const REASONING_MARGIN = 4;
+const reasons = (model: string, effort: string | null) => !model.includes("non-reasoning") && effort !== "none";
+/** 10^10 ticks = 1 USD (Responses API reference). */
+const TICKS_PER_USD = 1e10;
 const FALLBACK_PRICE = { input: 4, output: 12 };
 const positive = (v: string | undefined, d: number) => { const n = Number(v); return v?.trim() && Number.isFinite(n) && n >= 0 ? n : d; };
 
@@ -36,7 +43,7 @@ export function grokConfig(): GrokConfig {
   const known = PRICES[model] ?? FALLBACK_PRICE;
   return {
     key: process.env.XAI_API_KEY!.trim(), model,
-    baseUrl: (process.env.XAI_BASE_URL?.trim() || "https://api.x.ai/v1").replace(/\/$/, ""),
+    baseUrl: (process.env.XAI_BASE_URL?.trim() || "https://api.grok.com/v1").replace(/\/$/, ""),
     maxOutputTokens: positiveInt(process.env.AI_MAX_OUTPUT_TOKENS, 1000),
     timeoutMs: positiveInt(process.env.AI_TIMEOUT_MS, 20_000),
     dailyLimit: positiveInt(process.env.AI_DAILY_LIMIT, 10),
@@ -59,10 +66,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function httpError(status: number, body: string): GrokError {
   // The body can echo request data, so it only selects a code and is never forwarded.
   if (/credit|billing|spending limit|insufficient/i.test(body) && [402, 403, 429].includes(status)) return new GrokError("no_credits");
-  // xAI may answer 400 for a malformed key.
+  // A wrong key is answered with 400 "Incorrect API key provided" (checked live).
   if (status === 401 || status === 403 || (status === 400 && /api key/i.test(body))) return new GrokError("auth");
   if (status === 429) return new GrokError("rate_limited");
-  if (status === 404 || /model/i.test(body)) return new GrokError("model", `HTTP ${status}`);
+  if (status === 404) return new GrokError("model", `HTTP ${status}`);
   return new GrokError("unavailable", `HTTP ${status}`);
 }
 
@@ -73,9 +80,9 @@ export async function callGrok(cfg: GrokConfig, req: GrokRequest): Promise<GrokR
     ...(req.tools?.length ? { tools: req.tools } : {}),
     ...(cfg.effort ? { reasoning: { effort: cfg.effort } } : {}),
   });
-  // Upper bound: about 3 bytes per token, plus the full output allowance.
+  // Estimate: about 3 bytes per token, plus the output allowance.
   const cost = (i: number, o: number) => (i * cfg.price.input + o * cfg.price.output) / 1e6;
-  const reserved = cost(Math.ceil(Buffer.byteLength(body) / 3), cfg.maxOutputTokens);
+  const reserved = cost(Math.ceil(Buffer.byteLength(body) / 3), cfg.maxOutputTokens * (reasons(cfg.model, cfg.effort) ? REASONING_MARGIN : 1));
   const store = usageStore();
   if (!(await store.reserve(reserved, cfg.budgetUsd))) throw new GrokError("budget");
 
@@ -106,8 +113,9 @@ export async function callGrok(cfg: GrokConfig, req: GrokRequest): Promise<GrokR
       const json = (await res.json().catch((e: unknown) => {
         throw new GrokError(e instanceof Error && e.name === "TimeoutError" ? "timeout" : "invalid_response");
       })) as Record<string, unknown>;
-      const usage = json.usage as { input_tokens?: number; output_tokens?: number } | undefined;
-      if (typeof usage?.input_tokens === "number" && typeof usage.output_tokens === "number") {
+      const usage = json.usage as { input_tokens?: number; output_tokens?: number; cost_in_usd_ticks?: number | null } | undefined;
+      if (typeof usage?.cost_in_usd_ticks === "number") await store.settle(usage.cost_in_usd_ticks / TICKS_PER_USD - reserved);
+      else if (typeof usage?.input_tokens === "number" && typeof usage.output_tokens === "number") {
         await store.settle(cost(usage.input_tokens, usage.output_tokens) - reserved);
       }
       return parseReply(json);

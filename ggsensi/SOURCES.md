@@ -1,20 +1,29 @@
 # Fontes
 
-Consulta em **31/12/2026**, por busca web. O acesso direto a `docs.x.ai`, `api.x.ai` e `ff.garena.com` estava bloqueado no ambiente de desenvolvimento, então o conteúdo abaixo veio dos resultados da busca, não da leitura completa das páginas.
+Consulta em **31/12/2026**. As páginas da seção 1 foram lidas diretamente; as da seção 2 vieram de resultados de busca.
 
-## 1. Informações de fonte oficial (vistas via busca)
+## 1. Informações oficialmente verificadas
 
-| Informação | Fonte |
+**xAI** (`docs.x.ai` redireciona para `docs.grok.com`)
+
+| Informação | Página em https://docs.grok.com/developers |
 | --- | --- |
-| Saída estruturada na Responses API: `text.format` com `type: "json_schema"`, `schema`, `strict: true` | https://docs.x.ai/docs/guides/structured-outputs |
-| Ferramentas: item `function_call`, resposta com `function_call_output` e o mesmo `call_id` | https://docs.x.ai/docs/guides/function-calling |
-| Chat Completions é chamada de "legacy" em relação à Responses API | https://docs.x.ai/developers/model-capabilities/text/comparison |
-| Campos `max_output_tokens` e `store` na Responses API | https://docs.x.ai/docs/api-reference |
-| 401 = chave ausente ou inválida; 403 = sem permissão ou bloqueio | https://docs.x.ai/docs/key-information/debugging |
-| 429 = limite de requisições, com recomendação de espera progressiva | https://docs.x.ai/docs/key-information/consumption-and-rate-limits |
-| Preços por 1M de tokens (entrada/saída, prompts < 200k): grok-4.7 US$ 2/6; grok-4.3 US$ 1,25/2,50; grok-4.20-0309 (reasoning e non-reasoning) US$ 1,25/2,50 | https://docs.x.ai/developers/models |
+| Preços por 1M de tokens, prompts < 200k: grok-4.7, 4.6 e 4.5 US$ 2/6; grok-4.3 e grok-4.20-0309 US$ 1,25/2,50 | /models |
+| grok-4.20-0309-non-reasoning e grok-4.3 aceitam function calling e structured outputs | /models/grok-4.20-0309-non-reasoning, /models/grok-4.3 |
+| Structured outputs podem ser combinados com ferramentas; palavras-chave de JSON Schema aceitas | /model-capabilities/text/structured-outputs |
+| `function_call` e `function_call_output` com o mesmo `call_id` | /tools/function-calling |
+| `max_output_tokens` não vale para raciocínio nem chamadas de função; `store` controla o armazenamento; `cost_in_usd_ticks` (10¹⁰ = US$ 1) | /rest-api-reference/inference/responses |
+| Só o grok-4.3 aceita raciocínio `none` | /model-capabilities/text/reasoning |
+| Chat Completions é "legacy" | /model-capabilities/text/comparison |
+| Códigos 400, 401, 403, 404, 422, 429 | /debugging |
 
-**Não confirmado:** palavras-chave de JSON Schema aceitas, efeito exato de `store: false`, código de erro para falta de créditos, se o modelo sugerido aceita ferramentas e saída estruturada na mesma chamada. As páginas de modelos mostravam versões divergentes; confira a tabela antes de escolher `XAI_MODEL`.
+Verificado em chamada real: `api.grok.com` e `api.x.ai` respondem em `/v1/responses`, e uma chave errada recebe HTTP 400. **Não documentado:** a resposta para falta de créditos; o código a reconhece pelo texto do erro.
+
+**Garena** (https://ff.garena.com/en/weapons/)
+
+- Nome e categoria de 25 das 26 armas do catálogo. A **PARAFAL não foi encontrada**: a lista de fuzis mostra só os 12 primeiros.
+- XM8 e M500 vêm com mira 2x. FAMAS dispara 3 tiros por vez. M500 é de longa distância; Desert Eagle funciona também de longe.
+- O site não informa a escala de sensibilidade nem a fórmula.
 
 ## 2. Informações de terceiros
 
@@ -39,6 +48,6 @@ Sensibilidade atual, resultados das sessões, relatos e dados do aparelho.
 
 ## Pendências de pesquisa
 
-- Notas de atualização oficiais da Garena: escala, nomes das miras, opções de precisão e catálogo de armas.
-- Categoria e tipo de disparo de cada arma, hoje baseados em conhecimento geral.
+- Escala 0–200, nomes das miras e opções de precisão em fonte oficial da Garena.
+- PARAFAL e o tipo de disparo das armas que a Garena não descreve.
 - Fichas dos demais aparelhos. Os modelos sem ficha aparecem só pelo nome.

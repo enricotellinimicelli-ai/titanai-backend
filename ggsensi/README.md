@@ -17,10 +17,10 @@ Funciona sem nenhuma chave. Sem Grok, o assistente usa regras locais e avisa. Se
 ## Ativar o Grok
 
 1. Crie uma chave em https://console.x.ai e defina ali também um limite de gastos.
-2. Escolha em https://docs.x.ai/developers/models um modelo com *function calling* e *structured outputs*.
+2. Escolha em https://docs.grok.com/developers/models (novo endereço de docs.x.ai) um modelo com *function calling* e *structured outputs*.
 3. Preencha `XAI_API_KEY` e `XAI_MODEL` e reinicie. Trocar de modelo é só trocar a variável.
 
-Prefira um modelo sem raciocínio: os tokens de raciocínio também contam no limite de 1000 e podem cortar a resposta.
+Sugestão de custo-benefício: `grok-4.20-0309-non-reasoning` (US$ 1,25 de entrada e 2,50 de saída por 1M de tokens em 31/12/2026). `AI_MAX_OUTPUT_TOKENS` **não** limita tokens de raciocínio, então modelos com raciocínio custam mais e variam. No `grok-4.3`, use `XAI_REASONING_EFFORT=none`.
 
 ### Controles
 
@@ -29,7 +29,7 @@ Prefira um modelo sem raciocínio: os tokens de raciocínio também contam no li
 | `AI_ENABLED` | `true` | `false` desliga a IA |
 | `AI_DAILY_LIMIT` | 10 | usos por jogador por dia; falhas não contam |
 | `AI_MAX_OUTPUT_TOKENS` | 1000 | por chamada |
-| `AI_MONTHLY_BUDGET_USD` | 5 | teto mensal estimado; ao chegar nele, nenhuma chamada sai |
+| `AI_MONTHLY_BUDGET_USD` | 5 | teto mensal; usa o custo informado pela API. Com modelo de raciocínio, a última chamada pode passar um pouco |
 | `AI_TIMEOUT_MS` | 20000 | tempo máximo por chamada |
 | `AI_PRICE_INPUT_PER_MTOK`, `AI_PRICE_OUTPUT_PER_MTOK` | tabela em `lib/ai/grokClient.ts` | preços para o orçamento; modelos fora da tabela usam US$ 4/12 |
 

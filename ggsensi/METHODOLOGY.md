@@ -31,6 +31,7 @@ S(c) = Σ peso_i · relevância_i,c · S_i,c / Σ peso_i · relevância_i,c
 
 - `peso_i` = importância (1–5), dobrada na prioritária, normalizada para somar 1.
 - `relevância` por categoria em `data/weapons/index.ts`. A mira escolhida vale 1 e as outras da mesma arma, metade.
+- XM8 e M500 têm mira 2x embutida segundo a Garena: sem escolha do jogador, contam na 2x (1) e na geral. Que o jogo aplique a elas a sensibilidade 2x é suposição nossa.
 - Só entram armas com evidência naquela mira. Uma arma relatada como boa tem correção zero explícita e segura a média.
 - Denominador zero mantém a base. Diferença de 4 pontos ou mais entre armas gera aviso com alternativas.
 

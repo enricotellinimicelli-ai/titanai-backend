@@ -11,12 +11,16 @@ export interface Weapon {
   fire: FireMode;
   range: Range;
   featured: boolean;
+  /** Scope that comes fixed on the weapon, per Garena's weapon page. */
+  builtIn: Component | null;
   /** Other spellings players use, matched after accent/punctuation removal. */
   aliases: string[];
 }
 
+const BUILT_IN: Record<string, Component> = { xm8: "scope2x", m500: "scope2x" };
+
 /**
- * Qualitative catalogue. No damage/recoil figures are stored because none could be
+ * Qualitative catalogue; names and categories checked on ff.garena.com on 2026-12-31 (PARAFAL not found there). No damage/recoil figures are stored because none could be
  * verified against an official source (see SOURCES.md). Nothing here is a multiplier.
  */
 const rows: [string, string, WeaponCategory, FireMode, Range, boolean, string[]?][] = [
@@ -41,15 +45,15 @@ const rows: [string, string, WeaponCategory, FireMode, Range, boolean, string[]?
   ["woodpecker", "Woodpecker", "marksman", "single", "long", true, ["wood pecker", "pica pau"]],
   ["ac80", "AC80", "marksman", "single", "long", true, ["ac 80"]],
   ["svd", "SVD", "marksman", "single", "long", false],
-  ["deagle", "Desert Eagle", "pistol", "single", "short", true, ["desert", "deagle"]],
-  ["m500", "M500", "pistol", "single", "mid", false, ["m 500"]],
+  ["deagle", "Desert Eagle", "pistol", "single", "mid", true, ["desert", "deagle"]],
+  ["m500", "M500", "pistol", "single", "long", false, ["m 500"]],
   ["usp2", "USP-2", "pistol", "single", "short", false, ["usp 2", "usp"]],
   ["awm", "AWM", "sniper", "single", "long", false],
   ["m82b", "M82B", "sniper", "single", "long", false, ["m82", "m 82b"]],
 ];
 
 export const WEAPONS: Weapon[] = rows.map(([id, name, category, fire, range, featured, aliases = []]) => ({
-  id, name, category, fire, range, featured, aliases,
+  id, name, category, fire, range, featured, aliases, builtIn: BUILT_IN[id] ?? null,
 }));
 export const WEAPON_IDS = WEAPONS.map((w) => w.id);
 const byId = new Map(WEAPONS.map((w) => [w.id, w]));

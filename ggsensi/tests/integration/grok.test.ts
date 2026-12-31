@@ -50,7 +50,7 @@ describe("recalibrate", () => {
     script = [() => message({ issues: [issue("ump", "undershoot"), issue("xm8", "overshoot"), issue("m1014", "good")] })];
     const { status, json } = await post("recalibrate", { text });
     expect(status).toBe(200);
-    expect(json.result.proposal.after).toMatchObject({ redDot: 164, scope2x: 156, scope4x: 140, sniper: 90, freeLook: 100 });
+    expect(json.result.proposal.after).toMatchObject({ redDot: 168, scope2x: 152, scope4x: 140, sniper: 90, freeLook: 100 });
     expect(json.result.proposal.after.general).toBeGreaterThan(175);
     expect(auth).toBe("Bearer test-key");
     expect(seen[0]).toMatchObject({ model: "grok-test", store: false, max_output_tokens: 1000, text: { format: { strict: true } } });
@@ -94,6 +94,7 @@ describe("protection", () => {
       [() => { process.env.XAI_API_KEY = ""; }, "not_configured"],
       [() => { process.env.AI_ENABLED = "false"; }, "disabled"],
       [() => { script = [() => ({ status: 401, body: {} })]; }, "auth"],
+      [() => { script = [() => ({ status: 400, body: { error: "Incorrect API key provided." } })]; }, "auth"],
       [() => { script = [() => ({ status: 403, body: { error: "used all available credits" } })]; }, "no_credits"],
       [() => { script = [() => ({ status: 500, body: {} })]; }, "unavailable"],
       [() => { script = [() => ({ body: { status: "incomplete", output: [] } })]; }, "truncated"],
@@ -122,6 +123,13 @@ describe("protection", () => {
     process.env.AI_MONTHLY_BUDGET_USD = "0.0001";
     expect((await post("chat", { message: "oi" })).json.error).toBe("budget");
     expect(seen).toHaveLength(0);
+  });
+  it("settles the budget with the cost xAI reports", async () => {
+    process.env.AI_MONTHLY_BUDGET_USD = "0.1";
+    const reply = message({ reply: "ok", questions: [] });
+    script = [() => ({ body: { ...reply.body, usage: { ...reply.body.usage, cost_in_usd_ticks: 0.1e10 } } })];
+    expect((await post("chat", { message: "oi" })).status).toBe(200);
+    expect((await post("chat", { message: "oi" })).json.error).toBe("budget");
   });
   it("rejects other origins, missing consent, oversized and invalid bodies", async () => {
     expect((await post("chat", { message: "oi" }, { origin: "http://evil.test" })).status).toBe(403);

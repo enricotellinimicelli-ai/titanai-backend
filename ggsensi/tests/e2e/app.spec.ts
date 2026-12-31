@@ -60,11 +60,11 @@ test("exemplo do pedido: três armas numa frase, modo local identificado", async
   await page.getByRole("button", { name: "Analisar problema" }).click();
   await expect(page.getByText(/regras locais/).first()).toBeVisible();
   await page.getByRole("button", { name: "Aplicar ajuste" }).click();
-  await expect(value(page, "redDot")).toHaveText("164");
-  await expect(value(page, "scope2x")).toHaveText("156");
+  await expect(value(page, "scope2x")).toHaveText("152");
+  await expect(value(page, "redDot")).toHaveText("168");
   expect(Number(await value(page, "general").textContent())).toBeGreaterThan(175);
   await page.getByRole("button", { name: "Desfazer alteração" }).click();
-  await expect(value(page, "redDot")).toHaveText("168");
+  await expect(value(page, "scope2x")).toHaveText("156");
 });
 test("calibração registra a sessão e sobe até 8 pontos", async ({ page }) => {
   await generate(page);
@@ -159,7 +159,7 @@ test("idioma muda e persiste", async ({ page }) => {
 test("a chave da xAI não chega ao navegador", async ({ page, request }) => {
   await page.goto("/assistente");
   const srcs = await page.locator("script[src]").evaluateAll((s) => s.map((x) => (x as HTMLScriptElement).src));
-  for (const s of srcs) expect(await (await request.get(s)).text()).not.toMatch(/XAI_API_KEY|api\.x\.ai/);
+  for (const s of srcs) expect(await (await request.get(s)).text()).not.toMatch(/XAI_API_KEY|api\.x\.ai|api\.grok\.com/);
 });
 const ROUTES = ["/", "/gerar", "/resultados", "/calibrar", "/teste", "/historico", "/hud", "/performance", "/assistente", "/comunidade", "/ranking", "/perfil", "/configuracoes", "/metodologia", "/ajuda", "/privacidade", "/termos", "/s"];
 for (const width of [320, 412, 768, 1366]) test(`sem rolagem horizontal em ${width}px`, async ({ page }) => {

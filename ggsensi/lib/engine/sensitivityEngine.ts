@@ -29,14 +29,17 @@ export const PRIORITY_FACTOR = 2;
 /** Spread (points) between weapons on one slider from which the player is warned. */
 export const CONFLICT_SPREAD = 4;
 
-/** Component the player really uses with a weapon: their choice, else the category default. */
+/** Component the player really uses with a weapon: their choice, else a built-in scope, else the category default. */
 export function primaryComponent(w: WeaponChoice): Component {
-  return w.scope ?? DEFAULT_COMPONENT[getWeapon(w.id).category];
+  const info = getWeapon(w.id);
+  return w.scope ?? info.builtIn ?? DEFAULT_COMPONENT[info.category];
 }
 
 /** 0..1. The chosen scope counts fully; other sliders of that weapon count half. */
 export function relevance(w: WeaponChoice, c: Component): number {
-  const base = RELEVANCE[getWeapon(w.id).category][c];
+  const { category, builtIn } = getWeapon(w.id);
+  const base = RELEVANCE[category][c];
+  if (w.scope === null && builtIn) return c === builtIn ? 1 : c === "general" ? base : 0;
   if (w.scope === null) return base;
   return c === w.scope ? 1 : base / 2;
 }

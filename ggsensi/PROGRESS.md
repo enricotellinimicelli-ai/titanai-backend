@@ -9,7 +9,7 @@ Gerador em 7 etapas, motor 1.0.0, modos individual e combinado, relato em lingua
 | Conjunto | Resultado |
 | --- | --- |
 | `npm run typecheck`, `npm run lint` | sem erros |
-| Vitest: motor, traduções, rotas de IA, banco | 58 de 58 |
+| Vitest: motor, traduções, rotas de IA, banco | 59 de 59 |
 | Playwright (Chromium): cenários, 18 rotas em 320, 412, 768 e 1366 px, offline | 18 de 18 |
 | Lighthouse local, celular simulado | desempenho 84–90, acessibilidade 100, boas práticas 100, SEO 100 |
 
@@ -26,8 +26,8 @@ Gerador em 7 etapas, motor 1.0.0, modos individual e combinado, relato em lingua
 ## Pendências
 
 1. **LCP de 3,2 a 4,1 s** na simulação de celular lento; a meta é 2,5 s. INP não foi medido.
-2. Confirmar na documentação da xAI os itens "não confirmado" de SOURCES.md.
-3. Conferir catálogo de armas e nomes de menus com a Garena.
+2. Testar com uma chave real da xAI.
+3. Confirmar com a Garena a escala, os nomes de menus e a PARAFAL.
 4. Preencher fichas dos aparelhos; só o Moto G55 5G tem especificação com fonte.
 5. Validação experimental dos pesos e passos (METHODOLOGY.md).
 6. A CSP usa `'unsafe-inline'` em scripts, exigência das páginas estáticas do Next sem nonce.
