@@ -45,7 +45,7 @@ export async function chat(req: ChatRequest): Promise<ChatResult> {
       const free = tools.length > 0 && !cfg.toolsWithSchema;
       const out = parseOutput(chatOutput, r.text) ?? (free && r.text.trim() ? { reply: r.text.trim(), questions: [] } : null);
       if (!out) throw new GrokError("invalid_response");
-      const sources = [req.state ? compactContext(req.state) : {}, proposal ?? {}, req.message, ...req.history.filter((h) => h.role === "user").map((h) => h.text)];
+      const sources = [req.state ? compactContext(req.state, req.locale) : {}, proposal ?? {}, req.message, ...req.history.filter((h) => h.role === "user").map((h) => h.text)];
       const grounded = !ungroundedNumbers([out.reply, ...out.questions].join("\n"), sources).length;
       return { reply: grounded ? out.reply.slice(0, 1500) : null, questions: grounded ? out.questions.filter(complete).slice(0, 3) : [], proposal, issues };
     }
@@ -56,7 +56,7 @@ export async function chat(req: ChatRequest): Promise<ChatResult> {
       if (args && req.state) {
         issues = args.issues.slice(0, 10);
         proposal = proposeFromIssues(req.state, issues);
-        output = { changes: proposal.changes, notices: explain(proposal.notices), conflicts: proposal.conflicts, needsData: proposal.needsData };
+        output = { changes: proposal.changes, notices: explain(proposal.notices, req.locale), conflicts: proposal.conflicts, needsData: proposal.needsData };
       }
       input.push({ type: "function_call_output", call_id: c.callId, output: JSON.stringify(output) });
     }
@@ -83,7 +83,7 @@ export async function analyze(req: AnalyzeRequest): Promise<AnalysisOutput> {
   });
   const out = parseOutput(analysisOutput, r.text);
   if (!out) throw new GrokError("invalid_response");
-  const ctx = [compactContext(req.state)];
+  const ctx = [compactContext(req.state, req.locale)];
   const safe = (t: string) => (ungroundedNumbers(t, ctx).length ? "" : t.slice(0, 600));
   const selected = new Set(req.state.input.weapons.map((w) => w.id));
   const clean: AnalysisOutput = {
