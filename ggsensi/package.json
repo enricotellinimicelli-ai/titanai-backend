@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "devices": "node scripts/update-devices.mjs",
     "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {

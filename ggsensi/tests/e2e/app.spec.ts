@@ -105,6 +105,48 @@ test("ajuda na calibragem mexe só na arma com problema", async ({ page }) => {
   await page.getByRole("button", { name: "Aplicar ajuste" }).click();
   await expect(page).toHaveURL(/resultados\?id=/);
 });
+test("detecta o aparelho e preenche os campos", async ({ browser }) => {
+  const c = await browser.newContext({ userAgent: "Mozilla/5.0 (Linux; Android 14; moto g55 5G Build/U3UT34) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36", viewport: { width: 412, height: 800 }, screen: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, locale: "pt-BR" });
+  const page = await c.newPage();
+  await page.goto("/gerar");
+  await page.getByRole("radio", { name: "Android" }).click();
+  await next(page);
+  await expect(page.getByText("Motorola Moto G55 5G", { exact: true })).toBeVisible();
+  await expect(page.getByText("6.49″", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Modelo", { exact: true })).toHaveValue("Moto G55 5G");
+  await next(page);
+  await expect(page.getByLabel(/^Resolução/)).toHaveValue("2400x1080");
+  await c.close();
+});
+test("mede as polegadas com um cartão quando o modelo não tem ficha", async ({ browser }) => {
+  const c = await browser.newContext({ userAgent: "Mozilla/5.0 (Linux; Android 14; SM-A546E Build/UP1A) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36", viewport: { width: 384, height: 700 }, screen: { width: 384, height: 832 }, deviceScaleFactor: 2.8125, isMobile: true, hasTouch: true, locale: "pt-BR" });
+  const page = await c.newPage();
+  await page.goto("/gerar");
+  await page.getByRole("radio", { name: "Android" }).click();
+  await next(page);
+  await expect(page.getByText("Samsung Galaxy A54 5G", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Medir as polegadas com um cartão" }).click();
+  await page.getByRole("slider", { name: "Largura do cartão" }).fill("305");
+  await page.getByRole("button", { name: "Usar 6.4 polegadas" }).click();
+  await expect(page.getByText("6.4″", { exact: true })).toBeVisible();
+  await c.close();
+});
+test("início não alarga a página em tela de 320 px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+test("menu lateral abre, navega e fecha com Esc", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Abrir menu" }).click();
+  await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
+  await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "HUD inteligente" }).click();
+  await expect(page).toHaveURL(/\/hud/);
+  await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
+});
 test("assistente sem IA usa regras locais e diz isso", async ({ page }) => {
   await generate(page);
   await page.goto("/assistente");

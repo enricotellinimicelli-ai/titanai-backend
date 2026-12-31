@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Bot, ChartNoAxesColumn, CircleHelp, CircleUserRound, Crosshair, Gauge, History, House, LayoutDashboard, MoveUp, Settings2, Shield, Sigma, SlidersHorizontal, Users, WifiOff } from "lucide-react";
+import { Bot, ChartNoAxesColumn, CircleHelp, CircleUserRound, Crosshair, Gauge, History, House, LayoutDashboard, Menu, MoveUp, Settings2, Shield, Sigma, SlidersHorizontal, Users, WifiOff, X } from "lucide-react";
 import { LOCALES, useT, type Key } from "@/lib/i18n";
 import { useCell, useOnline } from "@/lib/storage/local";
 import { patchSettings, settings } from "@/lib/storage/settings";
@@ -15,6 +15,37 @@ export const eager = (href: string) => (["/perfil", "/comunidade", "/ranking"].i
 type Item = [string, Key, typeof House];
 const MAIN: Item[] = [["/", "nav.home", House], ["/calibrar", "nav.calibrate", SlidersHorizontal], ["/gerar", "nav.generate", Crosshair], ["/historico", "nav.history", History], ["/perfil", "nav.profile", CircleUserRound]];
 export const MORE: Item[] = [["/assistente", "nav.assistant", Bot], ["/teste", "nav.drag", MoveUp], ["/hud", "nav.hud", LayoutDashboard], ["/performance", "nav.performance", Gauge], ["/comunidade", "nav.community", Users], ["/ranking", "nav.ranking", ChartNoAxesColumn], ["/configuracoes", "nav.settings", Settings2], ["/ajuda", "nav.help", CircleHelp], ["/metodologia", "nav.method", Sigma], ["/privacidade", "nav.privacy", Shield]];
+
+/** Grouped links shared by the desktop sidebar and the mobile drawer. */
+function MenuLinks({ active, onNavigate }: { active: (h: string) => boolean; onNavigate?: () => void }) {
+  const { t } = useT();
+  const tools = MORE.slice(0, 6), rest = MORE.slice(6);
+  const group = (items: Item[]) => <ul className="space-y-0.5">{items.map(([h, k, Icon]) => <li key={h}>
+    <Link href={h} prefetch={eager(h)} onClick={onNavigate} aria-current={active(h) ? "page" : undefined} className={cx("flex min-h-12 items-center gap-3.5 rounded-xl border px-3.5", active(h) ? "border-glow/40 bg-linear-to-r from-deep/50 to-deep/15 font-semibold text-glow shadow-[inset_4px_0_0_var(--color-electric)]" : "border-transparent text-mute hover:bg-card hover:text-ink")}>
+      <Icon size={21} aria-hidden /><span className="flex-1">{t(k)}</span>{h === "/assistente" && <span aria-hidden className="num rounded-md bg-deep/40 px-2 py-0.5 text-xs font-bold text-glow">{t("nav.aiBadge")}</span>}</Link></li>)}</ul>;
+  return (
+    <nav aria-label={t("nav.menu")} className="flex flex-1 flex-col gap-5">
+      <div><p className="mb-1.5 px-3.5 text-sm font-semibold text-mute">{t("nav.main.group")}</p>{group(MAIN)}</div>
+      <div><p className="mb-1.5 px-3.5 text-sm font-semibold text-mute">{t("nav.tools")}</p>{group(tools)}</div>
+      <div className="mt-auto border-t border-line pt-3">{group(rest)}</div>
+    </nav>
+  );
+}
+function Drawer({ active }: { active: (h: string) => boolean }) {
+  const { t } = useT();
+  const ref = useRef<HTMLDialogElement>(null);
+  const close = () => ref.current?.close();
+  // A native modal dialog keeps focus inside, closes on Esc and on Android's back gesture where supported.
+  return <>
+    <button type="button" aria-haspopup="dialog" aria-label={t("nav.open")} onClick={() => ref.current?.showModal()} className="-ml-2 grid size-11 shrink-0 place-items-center rounded-xl text-lav hover:bg-card lg:hidden"><Menu size={25} /></button>
+    <dialog ref={ref} aria-label={t("nav.menu")} onClick={(e) => { if (e.target === e.currentTarget) close(); }} className="drawer">
+      <div className="flex min-h-full flex-col px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="mb-5 flex items-center justify-between pl-2.5"><Logo /><button type="button" aria-label={t("nav.close")} onClick={close} className="grid size-11 place-items-center rounded-xl text-mute hover:bg-card"><X size={23} /></button></div>
+        <MenuLinks active={active} onNavigate={close} />
+      </div>
+    </dialog>
+  </>;
+}
 
 function Particles({ count }: { count: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -62,21 +93,17 @@ export function Shell({ children }: { children: ReactNode }) {
       <a href="#main" className="btn sr-only focus:not-sr-only focus:fixed! focus:left-4 focus:top-4 focus:z-50">{t("nav.skip")}</a>
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col overflow-y-auto border-r border-line bg-bg2/70 p-4 lg:flex">
         <Link href="/" className="mb-6 px-2 py-2"><Logo /></Link>
-        <nav aria-label={t("nav.main")} className="space-y-0.5">
-          {[...MAIN, ...MORE].map(([h, k, Icon], i) => (
-            <Link key={h} href={h} prefetch={eager(h)} aria-current={active(h) ? "page" : undefined} className={cx("flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.94rem]", i === MAIN.length && "mt-4!", active(h) ? "bg-deep/35 font-semibold text-white" : "text-mute hover:bg-card hover:text-ink")}><Icon size={19} aria-hidden />{t(k)}</Link>
-          ))}
-        </nav>
+        <MenuLinks active={active} />
       </aside>
       <div className="lg:pl-60">
         <header className="flex items-center justify-between gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] lg:justify-end lg:px-8">
-          <Link href="/" className="py-2 lg:hidden" aria-label="GGSENSI"><Logo /></Link>
+          <div className="flex min-w-0 items-center gap-2 lg:hidden"><Drawer active={active} /><Link href="/" className="py-2" aria-label="GGSENSI"><Logo /></Link></div>
           <div className="flex items-center gap-1">
             <select aria-label={t("set.language")} value={locale} onChange={(e) => patchSettings({ locale: e.target.value as typeof locale })} className="min-h-11 rounded-xl bg-transparent px-2 text-sm font-semibold text-lav [&>option]:bg-bg2">
               {LOCALES.map((l) => <option key={l} value={l}>{l.slice(0, 2).toUpperCase()}</option>)}
             </select>
-            <Link href="/configuracoes" aria-label={t("nav.settings")} className="grid size-11 place-items-center rounded-xl text-lav hover:bg-card"><Settings2 size={21} /></Link>
-            <Link href="/perfil" prefetch={false} aria-label={t("nav.profile")} className="grid size-11 place-items-center rounded-xl text-lav hover:bg-card"><CircleUserRound size={22} /></Link>
+            <Link href="/configuracoes" aria-label={t("nav.settings")} className="hidden size-11 sm:grid place-items-center rounded-xl text-lav hover:bg-card"><Settings2 size={21} /></Link>
+            <Link href="/perfil" prefetch={false} aria-label={t("nav.profile")} className="grid size-11 max-[379px]:hidden place-items-center rounded-xl text-lav hover:bg-card"><CircleUserRound size={22} /></Link>
           </div>
         </header>
         {!online && <p role="status" className="mx-4 mt-2 flex items-center gap-2 rounded-xl bg-warn/15 px-4 py-2.5 text-sm text-warn lg:mx-8"><WifiOff size={17} aria-hidden />{t("app.offline")}</p>}

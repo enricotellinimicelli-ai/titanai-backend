@@ -11,6 +11,7 @@ import { draftCell, recentWeapons } from "@/lib/storage/settings";
 import { searchDevices } from "@/data/devices";
 import { getWeapon } from "@/data/weapons";
 import { COMPONENTS, OPTIONS, inputSchema, valuesSchema, weaponChoiceSchema, type SensiDraft } from "@/lib/validation/schemas";
+import { DeviceDetect } from "@/components/DeviceDetect";
 import { DragArt, Radar } from "@/components/art";
 import { Card, Choice, Multi, Notice, NumberField, PageTitle, SliderField, TextField } from "@/components/ui";
 import { WeaponPicker } from "./WeaponPicker";
@@ -109,6 +110,7 @@ export function Generator() {
         {key === "device" && (data.platform === "emulator"
           ? <Choice label={t("f.emulatorName")} options={OPTIONS.emulatorName} value={emu.name} name={opt("emulatorName")} onChange={(name) => setEmu({ name })} />
           : <>
+            <DeviceDetect platform={data.platform} device={device} onFill={setDevice} />
             <TextField label={t("f.deviceSearch")} value={query} onChange={setQuery} placeholder={data.platform === "iphone" ? "iPhone 13" : "Moto G55"} />
             <div className="grid gap-2 sm:grid-cols-2">
               {found.map((d) => <button key={d.brand + d.model} type="button" className="chip text-left" aria-pressed={device.brand === d.brand && device.model === d.model}

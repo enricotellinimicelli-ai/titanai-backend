@@ -31,7 +31,7 @@ export function Home() {
             <Link href="/calibrar" className="btn min-h-14! px-6!">{t("home.cta2")}</Link>
           </div>
         </div>
-        <Reticle className="absolute -right-36 -top-16 w-80 opacity-30 md:static md:w-full md:opacity-100" />
+        <div aria-hidden className="pointer-events-none absolute -right-4 -top-16 w-44 overflow-hidden md:static md:w-full md:overflow-visible"><Reticle className="w-80 max-w-none opacity-30 md:w-full md:opacity-100" /></div>
       </section>
       {Object.keys(draft.data).length > 0 && draft.step > 0 && draft.step < 6 && <Link href="/gerar" className="btn w-full justify-between!">{t("home.resume", { step: draft.step + 1 })}<ChevronRight aria-hidden /></Link>}
       {last && <Card title={t("home.last")} action={<span className="text-sm text-mute">{new Date(last.createdAt).toLocaleDateString(locale)}</span>}>

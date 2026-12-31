@@ -27,6 +27,16 @@ Verificado em chamada real: `api.grok.com` e `api.x.ai` respondem em `/v1/respon
 | JSON estruturado não funciona junto com ferramentas | https://console.groq.com/docs/structured-outputs; confirmado com erro 400 real |
 | Conteúdo não é guardado por padrão; pode ficar até 30 dias por falha ou suspeita de abuso | https://console.groq.com/docs/your-data |
 
+**Aparelhos**
+
+| Informação | Fonte |
+| --- | --- |
+| Nome comercial a partir do código do modelo (13.445 códigos, lista de 30/12/2026) | https://storage.googleapis.com/play_public/supported_devices.csv, do Google. Atualize com `npm run devices` |
+| Memória informada pelo navegador é arredondada e tem limites | https://developer.mozilla.org/docs/Web/API/Navigator/deviceMemory (via busca) |
+| Tamanho em pontos e polegadas dos iPhones | https://useyourloaf.com/blog/iphone-17-screen-sizes/ (terceiro, via busca) |
+
+A lista do Google não traz polegadas. Sem ficha conferida, o jogador mede a tela com um cartão (85,60 × 53,98 mm, ISO/IEC 7810).
+
 **Garena** (https://ff.garena.com/en/weapons/)
 
 - Nome e categoria de 25 das 26 armas do catálogo. A **PARAFAL não foi encontrada**: a lista de fuzis mostra só os 12 primeiros.
