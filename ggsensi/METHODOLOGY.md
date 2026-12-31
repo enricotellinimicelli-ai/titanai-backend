@@ -61,11 +61,11 @@ O passo cai pela metade, de forma cumulativa, com menos de 18 válidas, melhora 
 
 Inicial (sem dados) → parcial (algum relato ou sessão) → testada (3 sessões comparáveis e 50 tentativas válidas) → validada (o jogador aprovou).
 
-## Papel do Grok
+## Papel da IA (Groq ou Grok)
 
-1. **Relato** (`/api/ai/recalibrate`): o Grok converte texto em `{arma, mira, problema}`; o motor calcula.
-2. **Conversa** (`/api/ai/chat`): o Grok chama `simulate_adjustment`, que executa o motor, e explica o resultado.
-3. **Análise** (`/api/ai/analyze`): o Grok comenta perfil, armas, histórico, DPI, HUD e treino.
+1. **Relato** (`/api/ai/recalibrate`): a IA converte texto em `{arma, mira, problema}`; o motor calcula.
+2. **Conversa** (`/api/ai/chat`): a IA chama `simulate_adjustment`, que executa o motor, e explica o resultado.
+3. **Análise** (`/api/ai/analyze`): a IA comenta perfil, armas, histórico, DPI, HUD e treino.
 
 Toda saída passa por Zod. Números que não estão no contexto, no resultado do motor ou na mensagem do jogador bloqueiam o texto. Limite conhecido: um número existente, mas atribuído à mira errada, não é detectado; por isso só o cartão do motor pode ser aplicado.
 

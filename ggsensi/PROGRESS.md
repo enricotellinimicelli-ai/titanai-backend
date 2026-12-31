@@ -2,18 +2,19 @@
 
 ## Pronto
 
-Gerador em 7 etapas, motor 1.0.0, modos individual e combinado, relato em linguagem natural, calibração progressiva, teste de puxada, histórico (comparar, importar, exportar, gráficos), compartilhamento (texto, PNG, QR, link), HUD, performance, GGSENSI AI (Grok e regras locais), login, comunidade, ranking, PWA offline, pt-BR/en/es.
+Gerador em 7 etapas, motor 1.0.0, modos individual e combinado, relato em linguagem natural, calibração progressiva, teste de puxada, histórico (comparar, importar, exportar, gráficos), compartilhamento (texto, PNG, QR, link), HUD, performance, GGSENSI AI (Groq ou Grok, e regras locais), login, comunidade, ranking, PWA offline, pt-BR/en/es.
 
 ## Testes executados
 
 | Conjunto | Resultado |
 | --- | --- |
 | `npm run typecheck`, `npm run lint` | sem erros |
-| Vitest: motor, traduções, rotas de IA, banco | 59 de 59 |
+| Vitest: motor, traduções, rotas de IA, banco | 62 de 62 |
 | Playwright (Chromium): cenários, 18 rotas em 320, 412, 768 e 1366 px, offline | 18 de 18 |
 | Lighthouse local, celular simulado | desempenho 84–90, acessibilidade 100, boas práticas 100, SEO 100 |
 
-- As rotas de IA foram testadas contra um servidor simulado no formato da Responses API.
+- **Groq real** (`openai/gpt-oss-120b`): chat, leitura de relato e análise funcionaram, de 0,3 a 1 s por resposta.
+- As rotas de IA também foram testadas contra um servidor simulado no formato da Responses API.
 - O banco foi testado com a migração real em Postgres (PGlite), com papéis do Supabase simulados.
 
 ## Não testado

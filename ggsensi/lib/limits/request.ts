@@ -7,8 +7,9 @@ import { dayKey } from "./day";
 const fallbackSecret = randomBytes(32).toString("hex");
 function secret(): string {
   if (process.env.APP_SECRET) return process.env.APP_SECRET;
-  // Lets the app work with only the xAI key set; the hash cannot be reversed into the key.
-  return process.env.XAI_API_KEY ? createHash("sha256").update(`ggsensi:${process.env.XAI_API_KEY}`).digest("hex") : fallbackSecret;
+  // Lets the app work with only the AI key set; the hash cannot be reversed into the key.
+  const key = process.env.XAI_API_KEY || process.env.GROQ_API_KEY;
+  return key ? createHash("sha256").update(`ggsensi:${key}`).digest("hex") : fallbackSecret;
 }
 const sign = (v: string) => createHmac("sha256", secret()).update(v).digest("base64url");
 

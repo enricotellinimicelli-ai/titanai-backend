@@ -14,10 +14,11 @@ import { PROBLEMS, type Issue, type Problem, type SavedConfig } from "@/lib/vali
 import { Card, Choice, Multi, Notice, TextField } from "@/components/ui";
 import { ProposalView } from "./ProposalView";
 
-export function Consent() {
+export function Consent({ provider }: { provider?: "xai" | "groq" }) {
   const { t } = useT();
   const { aiConsent } = useCell(settings);
-  return <label className="flex min-h-11 items-start gap-3 text-sm text-mute"><input type="checkbox" className="mt-0.5 size-5 accent-violet" checked={aiConsent} onChange={(e) => patchSettings({ aiConsent: e.target.checked })} /><span>{t("ai.consent")} <Link href="/privacidade" className="text-lav underline underline-offset-4">{t("nav.privacy")}</Link></span></label>;
+  if (!provider) return <p className="text-sm text-mute">{t("ai.err.not_configured")}</p>;
+  return <label className="flex min-h-11 items-start gap-3 text-sm text-mute"><input type="checkbox" className="mt-0.5 size-5 accent-violet" checked={aiConsent === provider} onChange={(e) => patchSettings({ aiConsent: e.target.checked ? provider : "" })} /><span>{t("ai.consent", { who: provider === "groq" ? "Groq" : "xAI (Grok)" })} <Link href="/privacidade" className="text-lav underline underline-offset-4">{t("nav.privacy")}</Link></span></label>;
 }
 
 export function FeedbackPanel({ config, onApplied, onClose }: { config: SavedConfig; onApplied: (c: SavedConfig) => void; onClose: () => void }) {
@@ -34,7 +35,7 @@ export function FeedbackPanel({ config, onApplied, onClose }: { config: SavedCon
     let fromText: Issue[] = [], source: "grok" | "local" = "local", error: string | undefined;
     if (text.trim()) {
       fromText = parseFeedback(text);
-      if (ai.ready && aiConsent && text.trim().length >= 3) {
+      if (ai.ready && aiConsent === ai.provider && text.trim().length >= 3) {
         try { const r = await askGrok("recalibrate", { state: config.state, locale, text }); fromText = r.result.issues; source = "grok"; ai.setRemaining(r.remaining); }
         catch (e) { error = e instanceof AiError ? e.message : "unavailable"; }
       }

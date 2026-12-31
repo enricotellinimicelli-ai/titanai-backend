@@ -1,6 +1,6 @@
 # GGSENSI
 
-Sensibilidade personalizada para Free Fire e Free Fire MAX: motor matemático determinístico, calibração por testes e assistente GGSENSI AI com Grok (xAI).
+Sensibilidade personalizada para Free Fire e Free Fire MAX: motor matemático determinístico, calibração por testes e assistente GGSENSI AI com IA (Groq ou Grok, da xAI).
 
 ## Rodar
 
@@ -12,9 +12,21 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Funciona sem nenhuma chave. Sem Grok, o assistente usa regras locais e avisa. Sem Supabase, login e comunidade aparecem como não ativados.
+Funciona sem nenhuma chave. Sem IA, o assistente usa regras locais e avisa. Sem Supabase, login e comunidade aparecem como não ativados.
 
-## Ativar o Grok
+## Ativar a IA
+
+Use **um** dos provedores. Com as duas chaves preenchidas, `AI_PROVIDER` (`groq` ou `xai`) decide.
+
+### Groq (tem plano gratuito)
+
+1. Crie uma chave em https://console.groq.com/keys.
+2. Preencha `GROQ_API_KEY` e reinicie. O modelo padrão é `openai/gpt-oss-120b`.
+3. Opcional: ative *Zero Data Retention* em https://console.groq.com/settings/data-controls.
+
+Limite medido na conta de teste em 31/12/2026: **100 chamadas por dia e 8.000 tokens por minuto para o site inteiro**, não por jogador. Um relato no chat usa 2 chamadas; leitura de relato e análise usam 1. São cerca de 50 a 100 usos por dia; depois disso entram as regras locais. Com muitos jogadores, baixe `AI_DAILY_LIMIT`.
+
+### Grok (xAI, pago)
 
 1. Crie uma chave em https://console.x.ai e defina ali também um limite de gastos.
 2. Escolha em https://docs.grok.com/developers/models (novo endereço de docs.x.ai) um modelo com *function calling* e *structured outputs*.

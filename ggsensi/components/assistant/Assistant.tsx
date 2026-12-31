@@ -27,7 +27,7 @@ export function Assistant() {
   const ai = useAi();
   const [text, setText] = useState(""), [busy, setBusy] = useState(false), [proposal, setProposal] = useState<{ for: string; p: Proposal; text: string } | null>(null), [error, setError] = useState<string | null>(null), [applied, setApplied] = useState(false);
   const end = useRef<HTMLDivElement>(null);
-  const grok = ai.ready && aiConsent;
+  const grok = ai.ready && aiConsent === ai.provider;
 
   async function send(message: string) {
     if (!message.trim() || busy) return;
@@ -54,7 +54,7 @@ export function Assistant() {
     <div className="mx-auto max-w-3xl">
       <PageTitle title={t("nav.assistant")} sub={t("ai.sub")} />
       <div className="mb-5 space-y-3">
-        {ai.status === "loading" ? null : ai.status === "ready" ? <><Notice tone={grok ? "ok" : "info"}>{grok ? t("ai.on", { n: ai.remaining }) : t(ai.remaining ? "ai.needConsent" : "ai.err.daily_limit")}</Notice><Consent /></>
+        {ai.status === "loading" ? null : ai.status === "ready" ? <><Notice tone={grok ? "ok" : "info"}>{grok ? t("ai.on", { n: ai.remaining }) : t(ai.remaining ? "ai.needConsent" : "ai.err.daily_limit")}</Notice><Consent provider={ai.provider} /></>
           : <Notice tone="warn"><b>{t("ai.localActive")}</b><p>{td(`ai.err.${ai.status}`)}</p></Notice>}
         {!config && <Notice>{t("ai.noConfig")}</Notice>}
       </div>

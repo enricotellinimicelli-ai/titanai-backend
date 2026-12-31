@@ -6,7 +6,7 @@ import type { Proposal } from "@/lib/engine/recommendationEngine";
 import type { Issue } from "@/lib/validation/schemas";
 import { useOnline } from "@/lib/storage/local";
 
-export interface AiStatus { status: "loading" | "ready" | "disabled" | "not_configured" | "unavailable"; remaining: number; limit?: number }
+export interface AiStatus { status: "loading" | "ready" | "disabled" | "not_configured" | "unavailable"; remaining: number; limit?: number; provider?: "xai" | "groq" }
 /** `ready` means a key and model are set; the first real call confirms they work. */
 export function useAi() {
   const online = useOnline();

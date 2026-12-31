@@ -6,11 +6,12 @@ import { cell } from "./local";
 const schema = z.object({
   locale: z.enum(["auto", "pt-BR", "en", "es"]).catch("auto"),
   effects: z.enum(["auto", "eco", "off"]).catch("auto"),
-  aiConsent: z.boolean().catch(false),
+  /** Company the player allowed; switching provider asks again. */
+  aiConsent: z.enum(["", "xai", "groq"]).catch(""),
   nick: z.string().max(24).catch(""),
 });
 export type Settings = z.infer<typeof schema>;
-export const settings = cell<Settings>("gg.settings", { locale: "auto", effects: "auto", aiConsent: false, nick: "" }, (r) => schema.parse(r));
+export const settings = cell<Settings>("gg.settings", { locale: "auto", effects: "auto", aiConsent: "", nick: "" }, (r) => schema.parse(r));
 export const patchSettings = (p: Partial<Settings>) => settings.set({ ...settings.get(), ...p });
 
 /** The draft is validated by the engine before use, so here it only has to be an object. */

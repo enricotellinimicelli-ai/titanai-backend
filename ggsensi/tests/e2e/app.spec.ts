@@ -95,7 +95,7 @@ test("cenário 15: limite diário não bloqueia histórico nem ajustes", async (
   await page.getByRole("link", { name: "Abrir" }).first().click();
   await expect(page.getByRole("button", { name: "MINHA SENSI NÃO FICOU BOA" })).toBeEnabled();
 });
-test("assistente sem Grok usa regras locais e diz isso", async ({ page }) => {
+test("assistente sem IA usa regras locais e diz isso", async ({ page }) => {
   await generate(page);
   await page.goto("/assistente");
   await expect(page.getByText(/Modo local ativo/)).toBeVisible();
@@ -156,10 +156,10 @@ test("idioma muda e persiste", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
-test("a chave da xAI não chega ao navegador", async ({ page, request }) => {
+test("a chave da IA não chega ao navegador", async ({ page, request }) => {
   await page.goto("/assistente");
   const srcs = await page.locator("script[src]").evaluateAll((s) => s.map((x) => (x as HTMLScriptElement).src));
-  for (const s of srcs) expect(await (await request.get(s)).text()).not.toMatch(/XAI_API_KEY|api\.x\.ai|api\.grok\.com/);
+  for (const s of srcs) expect(await (await request.get(s)).text()).not.toMatch(/XAI_API_KEY|api\.x\.ai|api\.grok\.com|GROQ_API_KEY|api\.groq\.com/);
 });
 const ROUTES = ["/", "/gerar", "/resultados", "/calibrar", "/teste", "/historico", "/hud", "/performance", "/assistente", "/comunidade", "/ranking", "/perfil", "/configuracoes", "/metodologia", "/ajuda", "/privacidade", "/termos", "/s"];
 for (const width of [320, 412, 768, 1366]) test(`sem rolagem horizontal em ${width}px`, async ({ page }) => {

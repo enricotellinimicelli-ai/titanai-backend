@@ -30,9 +30,9 @@ export function AnalysisCard({ config }: { config: SavedConfig }) {
         {out.training.length > 0 && <ul className="list-disc space-y-1 pl-5">{out.training.map((x) => <li key={x}>{x}</li>)}</ul>}
         <p className="text-sm text-mute">{t("an.byGrok")}</p>
       </div> : ai.status === "ready" ? <div className="space-y-3">
-        <p className="text-mute">{t("an.sub")}</p><Consent />
+        <p className="text-mute">{t("an.sub")}</p><Consent provider={ai.provider} />
         {error && <Notice tone="warn">{td(`ai.err.${error}`)}</Notice>}
-        <button type="button" className="btn" disabled={busy || !aiConsent || !ai.ready} onClick={() => void run()}>{t(busy ? "ai.thinking" : "an.run")}</button>
+        <button type="button" className="btn" disabled={busy || aiConsent !== ai.provider || !ai.ready} onClick={() => void run()}>{t(busy ? "ai.thinking" : "an.run")}</button>
         <p className="text-sm text-mute">{t("ai.left", { n: ai.remaining })}</p>
       </div> : <p className="text-mute">{t(ai.status === "loading" ? "app.loading" : "an.off")}</p>}
     </Card>

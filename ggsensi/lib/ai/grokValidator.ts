@@ -17,7 +17,7 @@ export type AnalyzeRequest = z.infer<typeof analyzeRequest>;
 export type RecalibrateRequest = z.infer<typeof recalibrateRequest>;
 export { sessionSchema };
 
-/** What Grok must answer. Length limits are enforced here, not in the schema sent to xAI. */
+/** What the model must answer. Length limits are enforced here, not in the schema sent. */
 export const issuesOutput = z.object({ issues: z.array(issueSchema) });
 export const chatOutput = z.object({ reply: z.string(), questions: z.array(z.string()) });
 export const analysisOutput = z.object({

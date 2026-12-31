@@ -19,6 +19,14 @@ Consulta em **31/12/2026**. As páginas da seção 1 foram lidas diretamente; as
 
 Verificado em chamada real: `api.grok.com` e `api.x.ai` respondem em `/v1/responses`, e uma chave errada recebe HTTP 400. **Não documentado:** a resposta para falta de créditos; o código a reconhece pelo texto do erro.
 
+**Groq**
+
+| Informação | Fonte |
+| --- | --- |
+| 10 chamadas/min, 100/dia, 8 mil tokens/min, 200 mil/dia para gpt-oss-120b | https://console.groq.com/docs/rate-limits; 100/dia e 8 mil/min confirmados nos cabeçalhos da API |
+| JSON estruturado não funciona junto com ferramentas | https://console.groq.com/docs/structured-outputs; confirmado com erro 400 real |
+| Conteúdo não é guardado por padrão; pode ficar até 30 dias por falha ou suspeita de abuso | https://console.groq.com/docs/your-data |
+
 **Garena** (https://ff.garena.com/en/weapons/)
 
 - Nome e categoria de 25 das 26 armas do catálogo. A **PARAFAL não foi encontrada**: a lista de fuzis mostra só os 12 primeiros.
