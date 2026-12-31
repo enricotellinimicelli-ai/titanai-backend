@@ -14,15 +14,15 @@ Gerador em 7 etapas, motor 1.0.0, modos individual e combinado, relato em lingua
 | Lighthouse local, celular simulado | desempenho 84–90, acessibilidade 100, boas práticas 100, SEO 100 |
 
 - **Groq real** (`openai/gpt-oss-120b`): chat, leitura de relato e análise funcionaram, de 0,3 a 1 s por resposta.
+- **Publicado** em https://ggsensi.vercel.app em 31/12/2026: as páginas principais responderam 200 e o Chromium abriu início, gerador e assistente sem erros. O envio é feito pela CLI, sem ligação automática com o GitHub.
 - As rotas de IA também foram testadas contra um servidor simulado no formato da Responses API.
 - O banco foi testado com a migração real em Postgres (PGlite), com papéis do Supabase simulados.
 
 ## Não testado
 
-- Chamada real à xAI (sem chave).
+- Chamada real à xAI (sem chave), e a IA no site publicado (falta `GROQ_API_KEY`).
 - Projeto Supabase real: login Google, link por e-mail, telas da comunidade com dados.
 - Safari iOS, Samsung Internet, Firefox e Edge; aparelhos físicos.
-- Publicação na Vercel. O site **não** foi publicado.
 
 ## Pendências
 
