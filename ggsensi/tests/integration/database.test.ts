@@ -1,0 +1,68 @@
+import { readFileSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { beforeAll, describe, expect, it } from "vitest";
+
+/** Runs the real migration on in-process Postgres with minimal stand-ins for Supabase's roles. */
+const db = new PGlite();
+const A = "00000000-0000-0000-0000-00000000000a", B = "00000000-0000-0000-0000-00000000000b";
+const values = JSON.stringify({ general: 175, redDot: 168, scope2x: 156, scope4x: 140, sniper: 90, freeLook: 100 });
+async function as<T = Record<string, unknown>>(role: string, uid: string, sql: string): Promise<T[]> {
+  await db.exec(`set test.uid = '${uid}'; set role ${role};`);
+  try { return (await db.query<T>(sql)).rows; } finally { await db.exec("reset role;"); }
+}
+const publish = (title: string, v = values) => `insert into public_configs (title, weapons, drag, fingers, mode, tier, "values") values ('${title}', '{ump}', 'short', 2, 'cs', 'high', '${v}') returning id`;
+
+beforeAll(async () => {
+  await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+    create schema auth; create table auth.users (id uuid primary key);
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    grant usage on schema auth, public to anon, authenticated, service_role;
+    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;`);
+  await db.exec(readFileSync("supabase/migrations/0001_init.sql", "utf8"));
+  await db.exec(`insert into auth.users values ('${A}'), ('${B}');`);
+  await as("authenticated", A, `insert into profiles (id, nickname) values ('${A}', 'Ana')`);
+  await as("authenticated", B, `insert into profiles (id, nickname) values ('${B}', 'Bia')`);
+});
+
+describe("row level security", () => {
+  it("owners publish; others cannot delete, edit or impersonate", async () => {
+    const [row] = await as<{ id: string }>("authenticated", A, publish("Sensi da Ana"));
+    expect(await as("authenticated", B, `delete from public_configs where id = '${row!.id}' returning id`)).toEqual([]);
+    expect(await as("authenticated", B, `update public_configs set title = 'hacked' where id = '${row!.id}' returning id`)).toEqual([]);
+    await expect(as("authenticated", B, publish("x").replace("(title,", "(owner, title,").replace("('x'", `('${A}', 'xxx'`))).rejects.toThrow(/row-level security/);
+    await expect(as("anon", "", publish("anonimo"))).rejects.toThrow();
+    await expect(as("authenticated", A, `insert into ratings (config, stars) values ('${row!.id}', 5)`)).rejects.toThrow(/row-level security/);
+    await as("authenticated", B, `insert into ratings (config, stars) values ('${row!.id}', 5)`);
+    const [r] = await as<{ rating_count: number; score: number; mine: boolean }>("anon", "", "select * from config_ranking");
+    expect(r!.rating_count).toBe(1);
+    expect(r!.score).toBeCloseTo(35 / 11);
+    expect(r).not.toHaveProperty("owner");
+  });
+  it("rejects malformed values", async () => {
+    for (const bad of ['{"general":500}', values.replace("175", "201"), values.replace("175", '"x"')]) await expect(as("authenticated", A, publish("Valor ruim", bad))).rejects.toThrow();
+  });
+  it("share links open by slug, cannot be listed, and can be revoked", async () => {
+    const [l] = await as<{ slug: string }>("authenticated", A, `insert into share_links (payload) values ('{"values":${values}}') returning slug`);
+    expect(await as("anon", "", "select * from share_links")).toEqual([]);
+    const get = `select get_shared('${l!.slug}') p`;
+    expect((await as<{ p: unknown }>("anon", "", get))[0]!.p).toBeTruthy();
+    await as("authenticated", A, `delete from share_links where slug = '${l!.slug}'`);
+    expect((await as<{ p: unknown }>("anon", "", get))[0]!.p).toBeNull();
+  });
+  it("limits publications per day", async () => {
+    for (let i = 0; i < 4; i++) await as("authenticated", A, publish(`Outra ${i}`));
+    await expect(as("authenticated", A, publish("Demais"))).rejects.toThrow(/rate_limit/);
+  });
+  it("counts quotas and spend, for the service role only", async () => {
+    const take = "select take_quota('2026-01-01', 'ai', 'g:1', 2) n";
+    expect([await as("service_role", "", take), await as("service_role", "", take), await as("service_role", "", take)].map((r) => r[0]!.n)).toEqual([1, 2, null]);
+    const spend = "select reserve_ai_spend('2026-01', 3, 5) ok";
+    expect([await as("service_role", "", spend), await as("service_role", "", spend)].map((r) => r[0]!.ok)).toEqual([true, false]);
+    await expect(as("authenticated", A, take)).rejects.toThrow(/permission denied/);
+    await expect(as("anon", "", "select * from daily_usage")).rejects.toThrow(/permission denied/);
+  });
+  it("deleting the account removes everything it owned", async () => {
+    await db.exec(`delete from auth.users where id = '${A}'`);
+    expect(await as("anon", "", "select * from config_ranking")).toEqual([]);
+  });
+});

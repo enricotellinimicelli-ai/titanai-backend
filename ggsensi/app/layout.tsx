@@ -1,0 +1,18 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { Shell } from "@/components/Shell";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  title: { default: "GGSENSI — Sua sensibilidade. Sua precisão.", template: "%s · GGSENSI" },
+  description: "Sensibilidade personalizada para Free Fire, calibrada com os seus próprios testes.",
+  icons: { icon: "/icons/icon.svg", apple: "/icons/icon-192.png" },
+  openGraph: { title: "GGSENSI", description: "Sua sensibilidade. Sua precisão.", images: ["/icons/icon-512.png"] },
+  appleWebApp: { capable: true, title: "GGSENSI", statusBarStyle: "black-translucent" },
+};
+export const viewport: Viewport = { themeColor: "#07060b", viewportFit: "cover", width: "device-width", initialScale: 1 };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return <html lang="pt-BR" suppressHydrationWarning><body><Shell>{children}</Shell></body></html>;
+}

@@ -1,0 +1,34 @@
+# Progresso — 31/12/2026
+
+## Pronto
+
+Gerador em 7 etapas, motor 1.0.0, modos individual e combinado, relato em linguagem natural, calibração progressiva, teste de puxada, histórico (comparar, importar, exportar, gráficos), compartilhamento (texto, PNG, QR, link), HUD, performance, GGSENSI AI (Grok e regras locais), login, comunidade, ranking, PWA offline, pt-BR/en/es.
+
+## Testes executados
+
+| Conjunto | Resultado |
+| --- | --- |
+| `npm run typecheck`, `npm run lint` | sem erros |
+| Vitest: motor, traduções, rotas de IA, banco | 58 de 58 |
+| Playwright (Chromium): cenários, 18 rotas em 320, 412, 768 e 1366 px, offline | 18 de 18 |
+| Lighthouse local, celular simulado | desempenho 84–90, acessibilidade 100, boas práticas 100, SEO 100 |
+
+- As rotas de IA foram testadas contra um servidor simulado no formato da Responses API.
+- O banco foi testado com a migração real em Postgres (PGlite), com papéis do Supabase simulados.
+
+## Não testado
+
+- Chamada real à xAI (sem chave).
+- Projeto Supabase real: login Google, link por e-mail, telas da comunidade com dados.
+- Safari iOS, Samsung Internet, Firefox e Edge; aparelhos físicos.
+- Publicação na Vercel. O site **não** foi publicado.
+
+## Pendências
+
+1. **LCP de 3,2 a 4,1 s** na simulação de celular lento; a meta é 2,5 s. INP não foi medido.
+2. Confirmar na documentação da xAI os itens "não confirmado" de SOURCES.md.
+3. Conferir catálogo de armas e nomes de menus com a Garena.
+4. Preencher fichas dos aparelhos; só o Moto G55 5G tem especificação com fonte.
+5. Validação experimental dos pesos e passos (METHODOLOGY.md).
+6. A CSP usa `'unsafe-inline'` em scripts, exigência das páginas estáticas do Next sem nonce.
+7. Moderação: 5 denúncias ocultam a publicação; reverter exige acesso ao banco.
