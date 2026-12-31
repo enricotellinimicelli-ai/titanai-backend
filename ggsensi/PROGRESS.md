@@ -9,8 +9,8 @@ Gerador em 7 etapas, motor 1.0.0, modos individual e combinado, relato em lingua
 | Conjunto | Resultado |
 | --- | --- |
 | `npm run typecheck`, `npm run lint` | sem erros |
-| Vitest: motor, traduções, rotas de IA, banco | 62 de 62 |
-| Playwright (Chromium): cenários, 18 rotas em 320, 412, 768 e 1366 px, offline | 18 de 18 |
+| Vitest: motor, traduções, rotas de IA, banco | 69 de 69 |
+| Playwright (Chromium): cenários, 18 rotas em 320, 412, 768 e 1366 px, offline | 19 de 19 |
 | Lighthouse local, celular simulado | desempenho 84–90, acessibilidade 100, boas práticas 100, SEO 100 |
 
 - **Groq real** (`openai/gpt-oss-120b`): chat, leitura de relato e análise funcionaram, de 0,3 a 1 s por resposta.

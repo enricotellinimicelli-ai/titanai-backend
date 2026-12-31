@@ -10,6 +10,7 @@ import { applyAdjustments, primaryComponent, setManual } from "@/lib/engine/sens
 import { useT } from "@/lib/i18n";
 import { saveVersion } from "@/lib/storage/configs";
 import { sessionSchema, type SavedConfig, type Session } from "@/lib/validation/schemas";
+import { FeedbackPanel } from "./results/FeedbackPanel";
 import { NoConfig, useCurrentConfig } from "./results/Results";
 import { ProposalView } from "./results/ProposalView";
 import { Card, Choice, Notice, PageTitle, cx } from "./ui";
@@ -53,6 +54,8 @@ function Form({ config }: { config: SavedConfig }) {
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   return (
     <div className="space-y-6">
+      <FeedbackPanel config={config} onApplied={(c) => router.push(`/resultados?id=${c.id}`)} />
+      <h2 className="font-display text-xl font-semibold">{t("cal.count")}</h2>
       <Choice label={t("cal.weapon")} options={input.weapons.map((w) => w.id)} value={weapon} name={(w) => getWeapon(w).name} onChange={reset((w: string) => { setWeapon(w); setScope(null); })} />
       <Choice label={t("cal.scope")} options={["general", "redDot", "scope2x", "scope4x", "sniper"] as const} value={component} name={(c) => `${td(c === "general" ? "wp.noScope" : `comp.${c}`)} · ${config.values[c]}`} onChange={reset(setScope)} />
       <Choice label={t("cal.distance")} options={["short", "mid", "long"] as const} value={distance} name={(v) => td(`opt.distance.${v}`)} onChange={reset(setDistance)} />

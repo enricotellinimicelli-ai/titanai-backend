@@ -98,6 +98,17 @@ describe("feedback", () => {
   ])("%s", (text, want) => {
     expect(parseFeedback(text).map((i) => [i.weapon, i.problem])).toEqual(want);
   });
+  it.each([
+    ["a ump tá ótima a sensi, mas a xm8 tá indo muito pra cima, oq fzr?", "overshoot"],
+    ["ump ta otima, xm8 subindo muito", "overshoot"],
+    ["ump boa, xm8 fica muito embaixo", "undershoot"],
+    ["ump boa, xm8 vai pra baixo", "undershoot"],
+    ["ump is great but the xm8 goes too high", "overshoot"],
+    ["la ump está perfecta, pero la xm8 se va muy arriba", "overshoot"],
+    ["ump boa, xm8 sobe muito devagar", "tooSlow"],
+  ])("reads everyday wording: %s", (text, problem) => {
+    expect(parseFeedback(text)).toEqual([{ weapon: "ump", component: null, problem: "good" }, { weapon: "xm8", component: null, problem }]);
+  });
   it("fixes UMP and XM8 on different sliders and leaves the rest alone", () => {
     const p = proposeFromIssues(createState(g55), parseFeedback("UMP no peito, XM8 passando da cabeça"));
     expect(p.after).toEqual({ ...current, general: 179, scope2x: 152 });

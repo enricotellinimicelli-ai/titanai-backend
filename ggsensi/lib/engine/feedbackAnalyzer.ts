@@ -22,11 +22,11 @@ const scopePatterns: [Component, RegExp][] = [
 
 /** Ordered: first match in a segment wins. pt / en / es after accent removal. */
 const problemPatterns: [Problem, RegExp][] = [
-  ["tooSlow", /\b(nao (sobe|esta subindo|puxa)|sob(e|indo) (muito )?(devagar|pouco|lent)\w*|lent[ao]|devagar|too slow|no sube|sube (muy )?(lento|poco))\b/],
+  ["tooSlow", /\b(nao (sobe|esta subindo|puxa)|(sobe|subindo) (muito )?(devagar|pouco|lent)\w*|lent[ao]|devagar|too slow|no sube|sube (muy )?(lento|poco))\b/],
   ["good", /\b(nao (passa|gruda|treme) mais|no longer (shakes|overshoots))\b/],
-  ["overshoot", /\b(pass(a|ando|am|ou)( muito)?( direto)?( d[ao]| por cima d[ao])? cabeca|por cima d[ao] cabeca|acima d[ao] cabeca|ultrapass\w*|sob(e|indo|em)( rapido)? demais|over ?shoot\w*|(over|above|past) the head|(se )?pasa de la cabeza|(encima|arriba) de la cabeza|sube demasiado)\b/],
+  ["overshoot", /\b(pass(a|ando|am|ou)( muito)?( direto)?( d[ao]| por cima d[ao])? cabeca|por cima d[ao] cabeca|acima d[ao] cabeca|ultrapass\w*|(sobe|sobem|subindo)( rapido)? demais|over ?shoot\w*|(over|above|past) the head|(se )?pasa de la cabeza|(encima|arriba) de la cabeza|sube demasiado|(sobe|sobem|subindo) (muito|mt|mto)|(indo|vai|vao|foi|fica|ficando|sobe|subindo|puxa|puxando) ((muito|mt|mto|la|direto|toda?) )?(pra|para|em) cima|(muito|mt|mto) alt[ao]|(goes|going|aims?|shoots?) (too|way too) (high|far up)|(va|yendo|queda) (muy |mucho )?(hacia |para )?arriba)\b/],
   ["tooFast", /\b(rapid[ao]( demais)?|muito rapid[ao]|too fast|muy rapid[ao])\b/],
-  ["undershoot", /\b(peito|chest|pecho|barriga|corpo|body|abaixo da cabeca|below the head|debajo de la cabeza)\b/],
+  ["undershoot", /\b(peito|chest|pecho|barriga|corpo|body|abaixo da cabeca|below the head|debajo de la cabeza|embaixo|(muito|mt|mto) baix[ao]|(indo|vai|vao|foi|fica|ficando|puxa|puxando) ((muito|mt|mto|la) )?(pra|para|em) baixo|too low|(va|yendo|queda) (muy |mucho )?(hacia |para )?abajo)\b/],
   ["neck", /\b(pescoco|neck|cuello)\b/],
   ["shaky", /\b(trem\w+|shak\w+|tiembla|temblando)\b/],
   ["heavy", /\b(pesad[ao]s?|heavy)\b/],
@@ -37,7 +37,7 @@ const problemPatterns: [Problem, RegExp][] = [
   ["scopedBad", /\b(abro a mira|mira aberta|when i (aim|scope)|abro la mira)\b/],
   ["weaponBad", /\b(ruim|horrivel|pessim[ao]|bad|terrible|mal[ao]?)\b/],
 ];
-const goodPattern = /\b(bo[am]s?|otim[ao]|perfeit[ao]|good|great|perfect|fine|buen[ao]|bien|excelente|certinh[ao])\b/;
+const goodPattern = /\b(bo[am]s?|otim[ao]|perfeit[ao]|perfect[ao]|good|great|perfect|fine|buen[ao]|bien|excelente|certinh[ao])\b/;
 // Bare "no" is Portuguese for "in the" ("no peito"), so it only negates before a Spanish verb.
 const negation = /\b((nao|not|nunca|never|sem|isn'?t|doesn'?t)\s+(\w+\s+){0,2}|no\s+(se|esta|me|va)\s+(\w+\s+){0,2})$/;
 const spanishNo = /\bno\s+$/;

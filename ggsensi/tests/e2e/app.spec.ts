@@ -95,6 +95,16 @@ test("cenário 15: limite diário não bloqueia histórico nem ajustes", async (
   await page.getByRole("link", { name: "Abrir" }).first().click();
   await expect(page.getByRole("button", { name: "MINHA SENSI NÃO FICOU BOA" })).toBeEnabled();
 });
+test("ajuda na calibragem mexe só na arma com problema", async ({ page }) => {
+  await generate(page);
+  await page.goto("/calibrar");
+  await page.getByLabel("Conte como a mira está").fill("a ump tá ótima a sensi, mas a xm8 tá indo muito pra cima, oq fzr?");
+  await page.getByRole("button", { name: "O que eu faço?" }).click();
+  await expect(page.getByText("Entendi assim:")).toBeVisible();
+  await expect(page.getByText(/teste 20 tiros com XM8/)).toBeVisible();
+  await page.getByRole("button", { name: "Aplicar ajuste" }).click();
+  await expect(page).toHaveURL(/resultados\?id=/);
+});
 test("assistente sem IA usa regras locais e diz isso", async ({ page }) => {
   await generate(page);
   await page.goto("/assistente");
