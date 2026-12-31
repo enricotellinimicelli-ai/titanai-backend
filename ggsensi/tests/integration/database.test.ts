@@ -18,7 +18,7 @@ beforeAll(async () => {
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     grant usage on schema auth, public to anon, authenticated, service_role;
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;`);
-  for (const f of ["0001_init", "0002_moderation", "0003_dashboard"]) await db.exec(readFileSync(`supabase/migrations/${f}.sql`, "utf8"));
+  for (const f of ["0001_init", "0002_moderation", "0003_dashboard", "0004_returning"]) await db.exec(readFileSync(`supabase/migrations/${f}.sql`, "utf8"));
   await db.exec(`insert into auth.users values ('${A}'), ('${B}');`);
   await as("authenticated", A, `insert into profiles (id, nickname) values ('${A}', 'Ana')`);
   await as("authenticated", B, `insert into profiles (id, nickname) values ('${B}', 'Bia')`);
@@ -78,10 +78,12 @@ describe("row level security", () => {
     await db.exec(`update auth.users set email = 'ana.silva@example.com', last_sign_in_at = now() where id = '${A}'; insert into moderators values ('${B}') on conflict do nothing;`);
     const day = "((now() at time zone 'utc') - interval '3 hours')::date";
     for (const s of ["g:1", "g:1", "g:2", `u:${A}`]) await as("service_role", "", `select take_quota(${day}, 'visit', '${s}', 1)`);
+    for (const s of ["g:2", `u:${A}`]) await as("service_role", "", `select take_quota(${day} - 1, 'visit', '${s}', 1)`);
     const [r] = await as<{ o: { accounts: number; days: object[]; people: object[] } }>("authenticated", B, sql);
     expect(r!.o.days).toHaveLength(7);
-    expect(r!.o.days[0]).toMatchObject({ guests: 2, members: 1, generations: 0 });
-    expect(r!.o.people[0]).toMatchObject({ nickname: "Ana", email: "an***@example.com", posts: 5 });
+    expect(r!.o.days[0]).toMatchObject({ guests: 2, members: 1, returning: 2, generations: 0 });
+    expect(r!.o.days[1]).toMatchObject({ guests: 1, members: 1, returning: 0 });
+    expect(r!.o.people[0]).toMatchObject({ nickname: "Ana", email: "an***@example.com", posts: 5, visit_days: 2 });
     expect(JSON.stringify(r!.o)).not.toContain("ana.silva");
   });
   it("counts quotas and spend, for the service role only", async () => {

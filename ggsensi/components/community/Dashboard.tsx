@@ -9,8 +9,8 @@ import { Card, Notice, PageTitle } from "../ui";
 
 const schema = z.object({
   accounts: z.number(),
-  days: z.array(z.object({ day: z.string(), guests: z.number(), members: z.number(), generations: z.number(), ai: z.number() })),
-  people: z.array(z.object({ id: z.string(), nickname: z.string().nullable(), email: z.string().nullable(), joined: z.string(), last_login: z.string().nullable(), last_visit: z.string().nullable(), posts: z.number() })),
+  days: z.array(z.object({ day: z.string(), guests: z.number(), members: z.number(), returning: z.number(), generations: z.number(), ai: z.number() })),
+  people: z.array(z.object({ id: z.string(), nickname: z.string().nullable(), email: z.string().nullable(), joined: z.string(), last_login: z.string().nullable(), last_visit: z.string().nullable(), visit_days: z.number(), posts: z.number() })),
 });
 type Overview = z.infer<typeof schema>;
 
@@ -44,12 +44,12 @@ export function Dashboard() {
         <ul className="divide-y divide-line">{data.people.map((p) => <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3.5">
           <div className="min-w-0"><b className="break-words">{p.nickname ?? t("dash.noNick")}</b><p className="break-all text-sm text-mute">{p.email}</p></div>
           <div className="text-sm text-lav"><p>{t("dash.lastLogin", { when: p.last_login ? when(p.last_login) : "—" })}</p>
-            <p className="text-mute">{[t("dash.joined", { when: when(p.joined) }), p.last_visit && t("dash.lastVisit", { when: date(p.last_visit) }), t("dash.posts", { n: p.posts })].filter(Boolean).join(" · ")}</p></div>
+            <p className="text-mute">{[t("dash.joined", { when: when(p.joined) }), p.last_visit && t("dash.lastVisit", { when: date(p.last_visit) }), p.visit_days > 1 && t("dash.visitDays", { n: p.visit_days }), t("dash.posts", { n: p.posts })].filter(Boolean).join(" · ")}</p></div>
         </li>)}</ul>
       </Card>
       <Card title={t("dash.week")}>
-        <table className="w-full text-left text-sm"><thead className="text-mute"><tr>{(["dash.day", "dash.guests", "dash.members", "dash.gen", "dash.ai"] as const).map((k, i) => <th key={k} scope="col" className={i ? "pb-2 pl-2 text-right font-medium" : "pb-2 font-medium"}>{t(k)}</th>)}</tr></thead>
-          <tbody className="divide-y divide-line">{data.days.map((d) => <tr key={d.day}><th scope="row" className="py-2.5 font-medium">{date(d.day)}</th>{[d.guests, d.members, d.generations, d.ai].map((n, i) => <td key={i} className="num pl-2 text-right">{n}</td>)}</tr>)}</tbody></table>
+        <table className="w-full text-left text-sm"><thead className="text-mute"><tr>{(["dash.day", "dash.new", "dash.returning", "dash.gen", "dash.ai"] as const).map((k, i) => <th key={k} scope="col" className={i ? "pb-2 pl-2 text-right font-medium" : "pb-2 font-medium"}>{t(k)}</th>)}</tr></thead>
+          <tbody className="divide-y divide-line">{data.days.map((d) => <tr key={d.day}><th scope="row" className="py-2.5 font-medium">{date(d.day)}</th>{[d.guests + d.members - d.returning, d.returning, d.generations, d.ai].map((n, i) => <td key={i} className="num pl-2 text-right">{n}</td>)}</tr>)}</tbody></table>
         <p className="mt-3 text-sm text-mute">{t("dash.note")}</p>
       </Card>
     </div>
